@@ -15,7 +15,7 @@ import { MOODS } from "@/lib/types";
 import { AudioLines, CalendarDays, Images, MessageCircleHeart, Upload } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getFirebase } from "@/lib/firebase/client";
-import { collection, getDocs, query, where, documentId } from "firebase/firestore";
+import { collection, getDocs, onSnapshot, query, where, documentId, limit } from "firebase/firestore";
 
 export default function HomePage() {
   const { profile, firebaseUser } = useAuth();
@@ -25,8 +25,29 @@ export default function HomePage() {
   const { photos, loading: photosLoading } = useRecentPhotos(family?.id ?? null, 24);
   const { conversations } = useConversations(family?.id ?? null, firebaseUser?.uid ?? null);
   const { events } = useEvents(family?.id ?? null);
-  const presence = usePresence(members.map((m) => m.uid));
   const [birthdays, setBirthdays] = useState<{ name: string; days: number }[]>([]);
+  const [appUsers, setAppUsers] = useState<{ uid: string; displayName: string; photoURL?: string | null; mood?: string | null }[]>([]);
+
+  // Everyone registered on the app — the online card shows the whole
+  // community, not only members of the active family space.
+  useEffect(() => {
+    const fb = getFirebase();
+    if (!fb) return;
+    return onSnapshot(query(collection(fb.db, "users"), limit(80)), (snap) => {
+      setAppUsers(
+        snap.docs.map((d) => {
+          const v = d.data() as { displayName?: string; photoURL?: string | null; mood?: string | null };
+          return { uid: d.id, displayName: v.displayName ?? "?", photoURL: v.photoURL ?? null, mood: v.mood ?? null };
+        })
+      );
+    });
+  }, []);
+
+  const presence = usePresence(appUsers.map((u) => u.uid));
+  const onlineUsers = [...appUsers].sort((a, b) => {
+    const rank = (uid: string) => (presence[uid] === "online" ? 0 : presence[uid] === "away" ? 1 : 2);
+    return rank(a.uid) - rank(b.uid) || a.displayName.localeCompare(b.displayName);
+  });
 
   useEffect(() => {
     const fb = getFirebase();
@@ -89,11 +110,11 @@ export default function HomePage() {
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
               {t("home.online")}
               <span className="ml-auto rounded-full bg-fam-softpink px-2.5 py-0.5 text-[11px] font-extrabold text-fam-purple dark:bg-muted">
-                {members.filter((m) => presence[m.uid] === "online").length}/{members.length}
+                {appUsers.filter((m) => presence[m.uid] === "online").length}/{appUsers.length}
               </span>
             </CardTitle>
             <div className="flex flex-wrap gap-3">
-              {members.map((m) => {
+              {onlineUsers.map((m) => {
                 const mood = MOODS.find((x) => x.id === (m as { mood?: string }).mood);
                 return (
                   <Link key={m.uid} href={`/profile/${m.uid}`} className="flex flex-col items-center gap-1">
@@ -110,7 +131,7 @@ export default function HomePage() {
                   </Link>
                 );
               })}
-              {members.length === 0 && <Skeleton className="h-16 w-full" />}
+              {appUsers.length === 0 && <Skeleton className="h-16 w-full" />}
             </div>
           </Card>
 
