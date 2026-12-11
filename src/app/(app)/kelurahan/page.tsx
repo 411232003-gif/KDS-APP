@@ -152,7 +152,7 @@ export default function KelurahanPage() {
         <h2 className="text-xl font-black">Kantor & kontak</h2>
         <p className="text-sm leading-relaxed">Jl. Duri Selatan VIII No.9 RT.04 RW.05, Kelurahan Duri Selatan, Kecamatan Tambora, Jakarta Barat, DKI Jakarta 11270.</p>
         <p className="text-sm text-muted-foreground">Informasi publik PPID: Senin–Kamis 08.00–16.00 WIB, Jumat 08.00–16.30 WIB. Konfirmasi jam layanan langsung sebelum berkunjung.</p>
-        <SourceLink href="/ppid/page-waktu-dan-biaya-layanan-informasi/">Jam & biaya resmi layanan informasi</SourceLink>
+        <SourceLink href="/ppid/page-waktu-dan-biaya-layanan-informasi/">Jam & biaya menurut situs rujukan</SourceLink>
       </section>
 
       <nav aria-label="Bagian halaman kelurahan" className="flex flex-wrap gap-2">
@@ -181,7 +181,7 @@ export default function KelurahanPage() {
         </div>
       </section>
       <p className="text-center text-xs text-muted-foreground">
-        Ringkasan data dari <a href={SITE} target="_blank" rel="noopener noreferrer" className="underline">kelurahanduriselatan.com</a>; angka, pejabat dan persyaratan dapat berubah. Tautan menuju informasi resmi yang diperbarui oleh pengelola situs.
+        Ringkasan data dari <a href={SITE} target="_blank" rel="noopener noreferrer" className="underline">kelurahanduriselatan.com</a>; angka, pejabat dan persyaratan dapat berubah. Tautan menuju halaman sumber yang dikelola situs tersebut.
       </p>
     </div>
   );
