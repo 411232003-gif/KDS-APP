@@ -77,7 +77,7 @@ function LoginForm() {
           <p className="bubble-error -mt-2">{errors.email?.message ?? errors.password?.message}</p>
         )}
 
-        <div className="-mt-1 mb-3 text-right">
+        <div className="-mt-1 mb-2 text-right">
           <Link href="/forgot-password" className="bubble-link">
             {t("auth.forgot")}
           </Link>
@@ -94,7 +94,7 @@ function LoginForm() {
           {isSubmitting ? "…" : t("auth.login")}
         </button>
 
-        <p className="mt-4 text-center">
+        <p className="mt-3 text-center">
           <Link href="/register" className="bubble-link">
             {t("auth.noAccount")} {t("auth.register")}
           </Link>

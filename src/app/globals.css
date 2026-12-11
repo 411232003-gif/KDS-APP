@@ -350,7 +350,7 @@ body {
 .bubble-glass {
   position: relative;
   z-index: 5;
-  width: min(94vw, 540px);
+  width: min(96vw, 540px);
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   display: flex;
@@ -358,18 +358,19 @@ body {
   align-items: center;
   background: radial-gradient(
     circle at 30% 25%,
-    rgba(255, 255, 255, 0.12),
+    rgba(255, 255, 255, 0.14),
     rgba(200, 60, 130, 0.08) 45%,
-    rgba(40, 5, 28, 0.16) 100%
+    rgba(40, 5, 28, 0.2) 100%
   );
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1.5px solid rgba(255, 200, 225, 0.27);
+  border: 1.5px solid rgba(255, 200, 225, 0.32);
   box-shadow:
-    inset 0 1px 2px rgba(255, 255, 255, 0.4),
-    inset 0 -25px 50px rgba(0, 0, 0, 0.1),
-    inset 0 0 60px rgba(255, 120, 180, 0.06),
-    0 25px 60px rgba(0, 0, 0, 0.22);
+    inset 0 2px 3px rgba(255, 255, 255, 0.5),
+    inset 0 -30px 55px rgba(30, 4, 20, 0.28),
+    inset 0 0 60px rgba(255, 120, 180, 0.08),
+    0 30px 60px rgba(0, 0, 0, 0.3),
+    0 6px 0 rgba(255, 255, 255, 0.05);
 }
 .bubble-glass::before {
   content: "";
@@ -401,60 +402,67 @@ body {
 .bubble-form {
   position: relative;
   z-index: 10;
-  width: min(270px, 72vw);
+  width: min(250px, 62vw);
   display: flex;
   flex-direction: column;
 }
 .bubble-title {
   color: #fff;
-  font-size: clamp(28px, 7vw, 42px);
+  font-size: clamp(22px, 5.5vw, 34px);
   text-align: center;
   font-weight: 800;
-  margin-bottom: clamp(14px, 3vw, 26px);
+  margin-bottom: clamp(8px, 2vw, 16px);
   letter-spacing: -1px;
-  text-shadow: 0 3px 15px rgba(0, 0, 0, 0.2);
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.3), 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 
 .bubble-field {
   position: relative;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 .bubble-field svg {
   position: absolute;
-  left: 16px;
+  left: 15px;
   top: 50%;
   transform: translateY(-50%);
   color: #f3d5e4;
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   z-index: 2;
 }
+/* Input kapsul 3D — terlihat "cekung" ke dalam lingkaran kaca */
 .bubble-field input {
   width: 100%;
-  height: 46px;
-  padding: 0 40px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 20px;
+  height: 42px;
+  padding: 0 36px 0 40px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
   outline: none;
   color: #fff;
-  font-size: 15px;
+  font-size: 14px;
   font-family: inherit;
-  background: rgba(255, 255, 255, 0.18);
-  box-shadow: inset 0 1px 5px rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.15);
+  box-shadow:
+    inset 0 3px 7px rgba(40, 5, 28, 0.28),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.12),
+    0 1px 0 rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   transition: 0.3s;
 }
 .bubble-field input::placeholder { color: #efd9e6; }
 .bubble-field input:focus {
-  background: rgba(255, 255, 255, 0.25);
-  border-color: rgba(255, 255, 255, 0.45);
-  box-shadow: 0 0 15px rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow:
+    inset 0 3px 7px rgba(40, 5, 28, 0.32),
+    0 0 0 3px rgba(255, 160, 205, 0.25),
+    0 0 18px rgba(255, 255, 255, 0.15);
 }
 
 .bubble-link {
   color: rgba(255, 255, 255, 0.88);
-  font-size: 13px;
+  font-size: 12px;
   text-decoration: none;
   transition: 0.3s;
 }
@@ -463,46 +471,59 @@ body {
   text-shadow: 0 0 10px rgba(255, 150, 200, 0.5);
 }
 
+/* Tombol kapsul 3D puffy — terangkat, ada "rim" bawah yang menekan saat klik */
 .bubble-btn {
   width: 100%;
-  height: 46px;
+  height: 42px;
   display: block;
   margin: 0 auto;
   border: none;
   outline: none;
-  border-radius: 14px;
+  border-radius: 999px;
   cursor: pointer;
-  font-size: 17px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 800;
   font-family: inherit;
   color: #fff;
   background: linear-gradient(135deg, #ffc7e0, #f0519e);
-  box-shadow: 0 12px 25px rgba(255, 160, 210, 0.28);
-  transition: 0.35s;
+  text-shadow: 0 1px 2px rgba(120, 20, 70, 0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 6px 0 rgba(120, 20, 70, 0.45),
+    0 16px 28px rgba(0, 0, 0, 0.28);
+  transition: 0.25s;
 }
 .bubble-btn:hover:not(:disabled) {
-  transform: translateY(-4px);
-  background: #fff;
-  color: #d0448c;
-  box-shadow: 0 15px 35px rgba(255, 120, 190, 0.35);
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #ffd6ea, #f060aa);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 8px 0 rgba(120, 20, 70, 0.45),
+    0 20px 34px rgba(0, 0, 0, 0.3);
 }
-.bubble-btn:active:not(:disabled) { transform: scale(0.97); }
+.bubble-btn:active:not(:disabled) {
+  transform: translateY(5px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 1px 0 rgba(120, 20, 70, 0.45),
+    0 6px 14px rgba(0, 0, 0, 0.25);
+}
 .bubble-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .bubble-error {
   color: #ffd6dd;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   text-align: center;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
 }
 
 .bubble-recaptcha {
   display: flex;
   justify-content: center;
-  margin-bottom: 16px;
-  transform: scale(0.92);
+  margin-bottom: 12px;
+  transform: scale(0.8);
   transform-origin: center;
 }
 
@@ -510,12 +531,15 @@ body {
   .bubble-ball-4 { width: 180px; height: 180px; }
   .bubble-ball-5 { width: 140px; height: 140px; }
   .bubble-ball-1 { width: 130px; height: 130px; }
-  .bubble-field input { height: 42px; }
-  .bubble-recaptcha { transform: scale(0.78); margin-bottom: 10px; }
+  .bubble-field { margin-bottom: 8px; }
+  .bubble-field input { height: 38px; font-size: 13px; }
+  .bubble-btn { height: 38px; font-size: 14px; }
+  .bubble-recaptcha { transform: scale(0.62); margin-bottom: 8px; }
+  .bubble-link { font-size: 11px; }
+  .bubble-error { font-size: 11px; margin-bottom: 8px; }
 }
 @media (max-width: 450px) {
-  .bubble-field input { padding-left: 42px; padding-right: 16px; }
-  .bubble-link { font-size: 12px; }
+  .bubble-field input { padding-left: 40px; padding-right: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
