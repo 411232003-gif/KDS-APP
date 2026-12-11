@@ -12,7 +12,7 @@ export function Avatar({
   src?: string | null;
   name: string;
   size?: number;
-  online?: boolean | null;
+  online?: boolean | "online" | "away" | "offline" | null;
   mood?: string | null;
   className?: string;
 }) {
@@ -42,7 +42,11 @@ export function Avatar({
         <span
           className={cn(
             "absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white dark:border-fam-dark",
-            online ? "bg-emerald-400" : "bg-gray-300"
+            online === true || online === "online"
+              ? "bg-emerald-400"
+              : online === "away"
+                ? "bg-amber-400"
+                : "bg-gray-300"
           )}
         />
       )}

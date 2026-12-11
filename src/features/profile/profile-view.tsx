@@ -94,7 +94,7 @@ export function ProfileView({ uid }: { uid: string }) {
               src={display.photoURL}
               name={display.displayName}
               size={88}
-              online={presence[uid] ?? false}
+              online={presence[uid] ?? "offline"}
               mood={display.moodVisible || isMe ? mood?.emoji : null}
             />
             {isMe && (

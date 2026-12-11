@@ -113,7 +113,7 @@ export default function ChatPage() {
                   src={isGroup ? c.photoURL : m?.photoURL}
                   name={convTitle(c)}
                   size={48}
-                  online={!isGroup && other ? presence[other] ?? false : null}
+                  online={!isGroup && other ? presence[other] ?? "offline" : null}
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
@@ -145,7 +145,7 @@ export default function ChatPage() {
                 onClick={() => startDm(m.uid)}
                 className="flex w-full items-center gap-3 rounded-2xl p-2.5 transition hover:bg-muted"
               >
-                <Avatar src={m.photoURL} name={m.displayName} size={40} online={presence[m.uid] ?? false} />
+                <Avatar src={m.photoURL} name={m.displayName} size={40} online={presence[m.uid] ?? "offline"} />
                 <span className="text-sm font-bold">{m.displayName}</span>
               </button>
             ))}

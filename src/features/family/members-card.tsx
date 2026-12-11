@@ -35,7 +35,7 @@ export function MembersCard() {
       <div className="space-y-1.5">
         {members.map((m) => (
           <div key={m.uid} className="flex items-center gap-2.5 rounded-2xl bg-muted px-3 py-2">
-            <Avatar src={m.photoURL} name={m.displayName} size={34} online={presence[m.uid] ?? false} />
+            <Avatar src={m.photoURL} name={m.displayName} size={34} online={presence[m.uid] ?? "offline"} />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-bold">
                 {m.displayName} {m.uid === firebaseUser?.uid && `(${t("common.you")})`}

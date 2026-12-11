@@ -88,6 +88,9 @@ export default function HomePage() {
             <CardTitle className="mb-3 flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
               {t("home.online")}
+              <span className="ml-auto rounded-full bg-fam-softpink px-2.5 py-0.5 text-[11px] font-extrabold text-fam-purple dark:bg-muted">
+                {members.filter((m) => presence[m.uid] === "online").length}/{members.length}
+              </span>
             </CardTitle>
             <div className="flex flex-wrap gap-3">
               {members.map((m) => {
@@ -98,7 +101,7 @@ export default function HomePage() {
                       src={m.photoURL}
                       name={m.displayName}
                       size={52}
-                      online={presence[m.uid] ?? false}
+                      online={presence[m.uid] ?? "offline"}
                       mood={mood?.emoji ?? null}
                     />
                     <span className="max-w-[64px] truncate text-[11px] font-bold text-muted-foreground">

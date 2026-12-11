@@ -212,7 +212,7 @@ export function ChatRoom({ conversationId }: { conversationId: string }) {
           src={conv?.type === "direct" ? otherMember?.photoURL : conv?.photoURL}
           name={title ?? "…"}
           size={40}
-          online={conv?.type === "direct" ? presence[otherUid ?? ""] ?? false : null}
+          online={conv?.type === "direct" ? presence[otherUid ?? ""] ?? "offline" : null}
         />
         <div className="min-w-0 flex-1">
           <p className="truncate font-extrabold">{title ?? "…"}</p>

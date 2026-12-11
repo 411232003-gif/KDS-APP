@@ -5,10 +5,12 @@ import { onValue, ref } from "firebase/database";
 import { getFirebase } from "@/lib/firebase/client";
 import { paths } from "@/lib/services/paths";
 
-/** Map of uid → online state read from Realtime Database. */
-export function usePresence(uids: string[]): Record<string, boolean> {
+export type PresenceState = "online" | "away" | "offline";
+
+/** Map of uid → presence state read from Realtime Database. */
+export function usePresence(uids: string[]): Record<string, PresenceState> {
   const fb = getFirebase();
-  const [states, setStates] = useState<Record<string, boolean>>({});
+  const [states, setStates] = useState<Record<string, PresenceState>>({});
   const key = uids.slice().sort().join(",");
 
   useEffect(() => {
@@ -19,7 +21,8 @@ export function usePresence(uids: string[]): Record<string, boolean> {
     const unsubs = uids.map((uid) =>
       onValue(ref(fb.rtdb!, paths.status(uid)), (snap) => {
         const v = snap.val();
-        setStates((s) => ({ ...s, [uid]: v?.state === "online" }));
+        const state: PresenceState = v?.state === "online" ? "online" : v?.state === "away" ? "away" : "offline";
+        setStates((s) => ({ ...s, [uid]: state }));
       })
     );
     return () => unsubs.forEach((u) => u());
