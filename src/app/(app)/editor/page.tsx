@@ -53,7 +53,7 @@ function EditorInner() {
   const [contrast, setContrast] = useState(100);
   const [saturate, setSaturate] = useState(100);
   const [filterId, setFilterId] = useState("none");
-  const [frameId, setFrameId] = useState("polaroid-pink");
+  const [frameId, setFrameId] = useState("photobooth");
   const [bg, setBg] = useState("#FFF8F2");
   const [texts, setTexts] = useState<TextLayer[]>([]);
   const [stickers, setStickers] = useState<StickerLayer[]>([]);
@@ -98,18 +98,17 @@ function EditorInner() {
       ctx.fillStyle = frame.bg ?? bg;
       ctx.fillRect(0, 0, W, W);
       const inset = frame.inset * W;
-      const iw = W - inset * 2;
-      const ih = W - inset * 2;
+      const [px, py, iw, ih] = frame.inner ? frame.inner(W, W) : [inset, inset, W - inset * 2, W - inset * 2];
       if (img) {
         // clip to inner region
         ctx.save();
         ctx.beginPath();
-        ctx.rect(inset, inset, iw, ih);
+        ctx.rect(px, py, iw, ih);
         ctx.clip();
         const fx = frameById(filterIdSafe(filterId)) ? FILTERS.find((f) => f.id === filterId)?.css ?? "" : "";
         ctx.filter = `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturate}%) ${fx}`;
-        const cx = inset + pos.x * iw;
-        const cy = inset + pos.y * ih;
+        const cx = px + pos.x * iw;
+        const cy = py + pos.y * ih;
         ctx.translate(cx, cy);
         ctx.rotate((rotation * Math.PI) / 180);
         const base = Math.max(iw / img.width, ih / img.height) * scale;
@@ -118,7 +117,7 @@ function EditorInner() {
       } else if (!forExport) {
         ctx.save();
         ctx.fillStyle = "rgba(73,58,74,0.08)";
-        ctx.fillRect(inset, inset, iw, ih);
+        ctx.fillRect(px, py, iw, ih);
         ctx.fillStyle = "rgba(73,58,74,0.45)";
         ctx.font = `700 ${W * 0.035}px Nunito, sans-serif`;
         ctx.textAlign = "center";
