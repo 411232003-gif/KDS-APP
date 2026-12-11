@@ -9,8 +9,9 @@ import { ensureUserProfile } from "@/features/auth/auth-context";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 import { SetupBanner } from "@/components/ui/setup-banner";
+import { getV3Token, verifyCaptcha } from "@/features/auth/recaptcha";
 import { useI18n } from "@/lib/i18n";
-import { missingFirebaseVars } from "@/lib/env";
+import { env, missingFirebaseVars } from "@/lib/env";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -31,6 +32,14 @@ export default function RegisterPage() {
   const onSubmit = async (d: RegisterInput) => {
     setErr(null);
     try {
+      if (env.recaptcha.v3SiteKey) {
+        const token = await getV3Token("register");
+        const ok = token ? await verifyCaptcha(token, "v3", "register") : false;
+        if (!ok) {
+          setErr(t("auth.captchaFailed"));
+          return;
+        }
+      }
       const cred = await createUserWithEmailAndPassword(auth, d.email, d.password);
       await updateProfile(cred.user, { displayName: d.displayName });
       await ensureUserProfile(cred.user.uid, {
@@ -46,7 +55,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+    <form onSubmit={handleSubmit(onSubmit)} className="card-3d w-full max-w-md space-y-4 p-6">
       <h1 className="text-xl font-black">{t("auth.createAccount")}</h1>
       <Field label={t("auth.displayName")} error={errors.displayName?.message}>
         <Input autoComplete="name" {...register("displayName")} />

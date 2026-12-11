@@ -185,15 +185,19 @@ export function AssistantChat() {
         aria-label={t("assistant.open")}
         className="btn-puffy fixed bottom-24 right-4 z-[60] h-12 w-12 rounded-full text-xl md:right-6"
       >
-        {open ? <X className="h-5 w-5" /> : "💗"}
+        {open ? (
+          <X className="h-5 w-5" />
+        ) : (
+          <img src="/cats/cat-paw.png" alt="" className="h-7 w-7 rounded-full object-cover" />
+        )}
       </button>
 
       {open && (
         <div className="card-3d fixed bottom-40 right-4 z-[60] flex h-[28rem] max-h-[70dvh] w-[21rem] max-w-[calc(100vw-2rem)] flex-col overflow-hidden md:right-6">
           {/* Header */}
           <div className="flex items-center gap-2.5 bg-gradient-to-r from-fam-pink to-fam-purple px-4 py-3 text-white">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white/25 text-base">
-              💗
+            <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-white/25">
+              <img src="/cats/cat-gray.png" alt="" className="h-full w-full object-cover" />
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-bold leading-tight">Famora</p>

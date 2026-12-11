@@ -16,9 +16,11 @@ function Splash() {
   return (
     <div className="flex min-h-dvh items-center justify-center">
       <div className="flex flex-col items-center gap-4">
-        <div className="flex h-20 w-20 animate-float items-center justify-center rounded-4xl bg-gradient-to-br from-fam-pink to-fam-purple text-4xl shadow-puffy">
-          💗
-        </div>
+        <img
+          src="/icons/icon-192.png"
+          alt="Famora"
+          className="h-20 w-20 animate-float rounded-4xl shadow-puffy"
+        />
         <p className="animate-pulse text-sm font-bold text-muted-foreground">Famora…</p>
       </div>
     </div>

@@ -158,7 +158,7 @@ export function ProfileView({ uid }: { uid: string }) {
           <Heart className="h-4 w-4 text-fam-pink" /> {t("profile.favorites")}
         </CardTitle>
         {favorites.length === 0 ? (
-          <EmptyState emoji="💗" title="—" />
+          <EmptyState emoji="🐱" title="—" />
         ) : (
           <div className="grid grid-cols-3 gap-2">
             {favorites.slice(0, 9).map((p) => (

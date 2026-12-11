@@ -478,8 +478,8 @@ export function ChatRoom({ conversationId }: { conversationId: string }) {
         <button onClick={() => setPicker(picker === "emoji" ? "none" : "emoji")} className="rounded-full p-2.5 hover:bg-muted">
           <Smile className="h-5 w-5 text-muted-foreground" />
         </button>
-        <button onClick={() => setPicker(picker === "sticker" ? "none" : "sticker")} className="rounded-full p-2.5 text-lg hover:bg-muted">
-          💗
+        <button onClick={() => setPicker(picker === "sticker" ? "none" : "sticker")} className="rounded-full p-2 hover:bg-muted">
+          <img src="/cats/cat-paw.png" alt="stiker" className="h-6 w-6 rounded-full object-cover" />
         </button>
         <button onClick={() => fileRef.current?.click()} className="rounded-full p-2.5 hover:bg-muted">
           <ImagePlus className="h-5 w-5 text-muted-foreground" />

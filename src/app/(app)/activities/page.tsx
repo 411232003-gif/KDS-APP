@@ -51,11 +51,11 @@ export default function ActivitiesPage() {
   const [game, setGame] = useState<Game | null>(null);
 
   const GAMES: { id: Game; icon: string; name: string }[] = [
-    { id: "spin", icon: "🎡", name: t("games.spin") },
-    { id: "tod", icon: "🎭", name: t("games.tod") },
-    { id: "quiz", icon: "❓", name: t("games.quiz") },
-    { id: "guess", icon: "🕵️", name: t("games.guessWho") },
-    { id: "wyr", icon: "⚖️", name: t("games.wyr") },
+    { id: "spin", icon: "/cats/cat-bow.png", name: t("games.spin") },
+    { id: "tod", icon: "/cats/cat-orange.png", name: t("games.tod") },
+    { id: "quiz", icon: "/cats/cat-heart.png", name: t("games.quiz") },
+    { id: "guess", icon: "/cats/cat-eye.png", name: t("games.guessWho") },
+    { id: "wyr", icon: "/cats/cat-paw.png", name: t("games.wyr") },
   ];
 
   return (
@@ -64,7 +64,11 @@ export default function ActivitiesPage() {
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
         {GAMES.map((g) => (
           <button key={g.id} onClick={() => setGame(g.id)} className="card-3d group p-6 text-center transition hover:-translate-y-1">
-            <span className="block text-4xl transition group-hover:scale-110">{g.icon}</span>
+            <img
+              src={g.icon}
+              alt=""
+              className="mx-auto h-16 w-16 rounded-full object-cover shadow-puffy-sm transition group-hover:scale-110"
+            />
             <p className="mt-2 text-sm font-extrabold">{g.name}</p>
           </button>
         ))}

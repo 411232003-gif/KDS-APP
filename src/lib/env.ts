@@ -38,6 +38,8 @@ const values: Record<string, string | undefined> = {
   NEXT_PUBLIC_LIVEKIT_URL: process.env.NEXT_PUBLIC_LIVEKIT_URL,
   SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
   GEMINI_API_KEY: process.env.GEMINI_API_KEY,
+  NEXT_PUBLIC_RECAPTCHA_V2_SITE_KEY: process.env.NEXT_PUBLIC_RECAPTCHA_V2_SITE_KEY,
+  NEXT_PUBLIC_RECAPTCHA_SITE_KEY: process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY,
 };
 
 function present(name: string): boolean {
@@ -61,6 +63,10 @@ export const env = {
   },
   livekitUrl: process.env.NEXT_PUBLIC_LIVEKIT_URL ?? "",
   appUrl: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
+  recaptcha: {
+    v2SiteKey: process.env.NEXT_PUBLIC_RECAPTCHA_V2_SITE_KEY ?? "",
+    v3SiteKey: process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? "",
+  },
 };
 
 export function missingFirebaseVars(): string[] {

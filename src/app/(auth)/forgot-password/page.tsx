@@ -32,7 +32,7 @@ export default function ForgotPage() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="card-3d w-full max-w-md space-y-4 p-6">
       <h1 className="text-xl font-black">{t("auth.forgot")}</h1>
       {sent ? (
         <p className="rounded-2xl bg-emerald-50 p-4 text-sm font-bold text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300">
