@@ -255,7 +255,7 @@ export default function VoiceRoomPage() {
       {error ? (
         <div className="flex min-h-dvh items-center justify-center p-6">
           <div className="card-3d max-w-sm p-6 text-center">
-            <p className="text-3xl">😥</p>
+            <img src="/cats/cat-gray.png" alt="" className="h-14 w-14 object-contain" />
             <p className="mt-2 text-sm font-bold">{error}</p>
           </div>
         </div>

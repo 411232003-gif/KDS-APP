@@ -31,7 +31,7 @@ export function MembersCard() {
 
   return (
     <Card>
-      <CardTitle className="mb-3">👨‍👩‍👧‍👦 {t("family.members")} ({members.length})</CardTitle>
+      <CardTitle className="mb-3 flex items-center gap-2"><img src="/cats/cat-heart.png" alt="" className="h-6 w-6 object-contain" /> {t("family.members")} ({members.length})</CardTitle>
       <div className="space-y-1.5">
         {members.map((m) => (
           <div key={m.uid} className="flex items-center gap-2.5 rounded-2xl bg-muted px-3 py-2">

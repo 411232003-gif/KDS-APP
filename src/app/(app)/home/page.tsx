@@ -181,7 +181,7 @@ export default function HomePage() {
                   <div key={b.name} className="flex items-center justify-between rounded-2xl bg-muted px-3 py-2">
                     <span className="text-sm font-bold">{b.name}</span>
                     <span className="text-xs font-extrabold text-fam-purple">
-                      {b.days === 0 ? "🎉 Hari ini!" : t("calendar.countdown", { days: b.days })}
+                      {b.days === 0 ? <span className="flex items-center gap-1"><img src="/cats/cat-bow.png" alt="" className="h-4 w-4 object-contain" /> Hari ini!</span> : t("calendar.countdown", { days: b.days })}
                     </span>
                   </div>
                 ))}

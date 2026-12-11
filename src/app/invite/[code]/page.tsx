@@ -75,7 +75,7 @@ export default function InvitePage() {
           <p className="py-8 text-sm font-bold text-muted-foreground">{t("common.loading")}</p>
         ) : invalid ? (
           <>
-            <p className="text-4xl">💔</p>
+            <img src="/cats/cat-gray.png" alt="" className="mx-auto h-14 w-14 object-contain" />
             <p className="mt-3 font-bold">{t("invite.invalid")}</p>
             <Button variant="soft" className="mt-4" onClick={() => router.replace("/home")}>
               {t("nav.home")}
@@ -83,12 +83,12 @@ export default function InvitePage() {
           </>
         ) : done ? (
           <>
-            <p className="text-5xl">🎉</p>
+            <img src="/cats/cat-bow.png" alt="" className="mx-auto h-16 w-16 object-contain" />
             <p className="mt-3 font-extrabold">{t("invite.success")}</p>
           </>
         ) : inv ? (
           <>
-            <p className="text-5xl">{family?.emoji ?? "💌"}</p>
+            <p className="text-5xl">{family?.emoji ?? "🏠"}</p>
             <h1 className="mt-3 text-xl font-black">{t("invite.title")}</h1>
             <p className="mt-1 text-sm font-bold text-muted-foreground">
               {family?.name ?? "…"} · {family?.memberIds.length ?? "?"} {t("family.members").toLowerCase()}

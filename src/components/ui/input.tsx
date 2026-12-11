@@ -20,7 +20,7 @@ export function Field({
   error,
   children,
 }: {
-  label?: string;
+  label?: React.ReactNode;
   error?: string;
   children: React.ReactNode;
 }) {

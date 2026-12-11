@@ -8,7 +8,7 @@ import { Modal } from "@/components/ui/modal";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils/cn";
-import { Sparkles } from "lucide-react";
+import { Shuffle, Sparkles } from "lucide-react";
 
 type Game = "spin" | "tod" | "quiz" | "guess" | "wyr";
 
@@ -111,7 +111,7 @@ function AiCard() {
       <CardTitle className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-fam-purple" /> {t("ai.assistant")}</CardTitle>
       <p className="mt-1 text-xs text-muted-foreground">Ide aktivitas keluarga dari AI (opsional)</p>
       <Button variant="soft" size="sm" className="mt-3" onClick={ask} loading={busy}>
-        ✨ {t("ai.caption")}
+        <img src="/cats/cat-eye.png" alt="" className="inline h-4 w-4 object-contain" /> {t("ai.caption")}
       </Button>
       {out && <p className="mt-3 whitespace-pre-line rounded-2xl bg-card/70 p-3 text-sm">{out}</p>}
     </Card>
@@ -187,7 +187,7 @@ function SpinWheel({ open, onClose, players }: { open: boolean; onClose: () => v
     <Modal open={open} onClose={onClose} title={t("games.spin")}>
       <div className="flex flex-col items-center gap-4">
         <canvas ref={canvasRef} width={320} height={320} className="max-w-full" />
-        {winner && <p className="animate-pop text-2xl font-black">🎉 {winner}!</p>}
+        {winner && <p className="flex animate-pop items-center justify-center gap-2 text-2xl font-black"><img src="/cats/cat-bow.png" alt="" className="h-8 w-8 object-contain" /> {winner}!</p>}
         <Button onClick={spin} loading={spinning} disabled={players.length < 2}>
           {players.length < 2 ? "Butuh ≥2 anggota" : t("games.spin.action")}
         </Button>
@@ -209,15 +209,15 @@ function TruthOrDare({ open, onClose }: { open: boolean; onClose: () => void }) 
       <div className="flex flex-col items-center gap-4">
         {card ? (
           <div className={cn("w-full animate-pop rounded-4xl p-6 text-center shadow-puffy", card.kind === "truth" ? "bg-fam-lavender/70 dark:bg-fam-muted" : "bg-fam-softpink dark:bg-fam-muted")}>
-            <p className="text-xs font-extrabold uppercase tracking-widest text-fam-purple">{card.kind === "truth" ? "💭 " + t("games.truth") : "⚡ " + t("games.dare")}</p>
+            <p className="text-xs font-extrabold uppercase tracking-widest text-fam-purple">{card.kind === "truth" ? t("games.truth") : t("games.dare")}</p>
             <p className="mt-3 text-lg font-extrabold">{card.text}</p>
           </div>
         ) : (
-          <p className="text-5xl">🎭</p>
+          <p className="text-5xl"><img src="/cats/cat-bow.png" alt="" className="mx-auto h-10 w-10 object-contain" /></p>
         )}
         <div className="flex gap-2">
-          <Button variant="soft" onClick={() => pick("truth")}>💭 {t("games.truth")}</Button>
-          <Button onClick={() => pick("dare")}>⚡ {t("games.dare")}</Button>
+          <Button variant="soft" onClick={() => pick("truth")}><img src="/cats/cat-gray.png" alt="" className="inline h-4 w-4 object-contain" /> {t("games.truth")}</Button>
+          <Button onClick={() => pick("dare")}><img src="/cats/cat-orange.png" alt="" className="inline h-4 w-4 object-contain" /> {t("games.dare")}</Button>
         </div>
       </div>
     </Modal>
@@ -275,13 +275,13 @@ function QuizGame({ open, onClose }: { open: boolean; onClose: () => void }) {
         {Object.keys(scores).length > 0 && (
           <div className="rounded-2xl bg-muted p-3 text-sm">
             {Object.entries(scores).sort((a, b) => b[1] - a[1]).map(([n, s]) => (
-              <p key={n} className="font-bold">🏆 {n}: {s}</p>
+              <p key={n} className="flex items-center gap-1.5 font-bold"><img src="/cats/cat-heart.png" alt="" className="inline h-4 w-4 object-contain" /> {n}: {s}</p>
             ))}
           </div>
         )}
         <div className="flex gap-2">
           <Button variant="soft" className="flex-1" onClick={() => setIdx((i) => (i + 1) % questions.length)}>{t("games.next")}</Button>
-          <Button variant="soft" className="flex-1" onClick={genAI}>✨ AI</Button>
+          <Button variant="soft" className="flex-1" onClick={genAI}><img src="/cats/cat-eye.png" alt="" className="inline h-4 w-4 object-contain" />  AI</Button>
         </div>
       </div>
     </Modal>
@@ -311,9 +311,9 @@ function GuessWho({ open, onClose, players }: { open: boolean; onClose: () => vo
           onClick={() => setRevealed(true)}
           className="flex h-40 w-full items-center justify-center rounded-4xl bg-gradient-to-br from-fam-purple to-fam-pink text-white shadow-puffy"
         >
-          {revealed ? <span className="animate-pop text-3xl font-black">{target ?? "🎲"}</span> : <span className="text-lg font-bold">👀 Ketuk untuk melihat</span>}
+          {revealed ? <span className="animate-pop text-3xl font-black">{target ?? "…"}</span> : <span className="flex flex-col items-center gap-2 text-lg font-bold"><img src="/cats/cat-eye.png" alt="" className="h-10 w-10 object-contain" /> Ketuk untuk melihat</span>}
         </button>
-        <Button variant="soft" onClick={pick}>🔀 Acak ulang</Button>
+        <Button variant="soft" onClick={pick}><Shuffle className="h-4 w-4" /> Acak ulang</Button>
       </div>
     </Modal>
   );

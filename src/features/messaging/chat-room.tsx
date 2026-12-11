@@ -234,7 +234,7 @@ export function ChatRoom({ conversationId }: { conversationId: string }) {
       {/* pinned */}
       {pinned.length > 0 && (
         <div className="border-b border-border bg-fam-softpink/60 px-4 py-1.5 text-xs font-bold dark:bg-fam-muted">
-          📌 {t("chat.pinned")}: {pinned[pinned.length - 1].text.slice(0, 80)}
+          <Pin className="inline h-3.5 w-3.5" /> {t("chat.pinned")}: {pinned[pinned.length - 1].text.slice(0, 80)}
         </div>
       )}
 

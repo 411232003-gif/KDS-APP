@@ -24,7 +24,7 @@ import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/components/ui/toast";
 import { useEffect } from "react";
 import type { Invitation } from "@/lib/types";
-import { Copy, KeyRound, Link2, LogOut, Monitor, Moon, Sun, Trash2, UserX } from "lucide-react";
+import { AlertTriangle, Bell, Copy, KeyRound, Link2, LogOut, Monitor, Moon, Plug, Sun, Trash2, UserX } from "lucide-react";
 import { MembersCard } from "@/features/family/members-card";
 import { renameFamily } from "@/features/family/family-service-addons";
 
@@ -179,7 +179,7 @@ export default function SettingsPage() {
       </Card>
 
       <Card>
-        <CardTitle className="mb-3">🔔 {t("settings.notifications")}</CardTitle>
+        <CardTitle className="mb-3 flex items-center gap-2"><img src="/cats/cat-paw.png" alt="" className="h-6 w-6 object-contain" /> {t("settings.notifications")}</CardTitle>
         <label className="flex items-center justify-between rounded-2xl bg-muted px-4 py-3 text-sm font-bold">
           {t("settings.moodVisible")}
           <input
@@ -194,15 +194,15 @@ export default function SettingsPage() {
             variant="soft"
             size="sm"
             className="mt-2"
-            onClick={() => Notification.requestPermission().then((p) => toast(p === "granted" ? "🔔 on" : "🔕 off", "info"))}
+            onClick={() => Notification.requestPermission().then((p) => toast(p === "granted" ? "on" : "off", "info"))}
           >
-            {typeof Notification !== "undefined" && Notification.permission === "granted" ? "🔔 Push aktif" : "🔔 Izinkan push"}
+            <Bell className="h-4 w-4" /> {typeof Notification !== "undefined" && Notification.permission === "granted" ? "Push aktif" : "Izinkan push"}
           </Button>
         )}
       </Card>
 
       <Card>
-        <CardTitle className="mb-3">⚙️ {t("settings.account")}</CardTitle>
+        <CardTitle className="mb-3 flex items-center gap-2"><img src="/cats/cat-gray.png" alt="" className="h-6 w-6 object-contain" /> {t("settings.account")}</CardTitle>
         <div className="space-y-2 text-sm">
           <p className="text-muted-foreground">{firebaseUser?.email}</p>
           <Button variant="soft" size="sm" onClick={() => setPwOpen(true)}>
@@ -212,7 +212,7 @@ export default function SettingsPage() {
       </Card>
 
       <Card>
-        <CardTitle className="mb-3">🔌 Integrasi</CardTitle>
+        <CardTitle className="mb-3 flex items-center gap-2"><Plug className="h-4 w-4" /> Integrasi</CardTitle>
         <ul className="space-y-1 text-xs">
           {Object.entries(status).map(([k, v]) => (
             <li key={k} className="flex items-center justify-between">
@@ -224,7 +224,7 @@ export default function SettingsPage() {
       </Card>
 
       <Card className="border-red-200 dark:border-red-500/30">
-        <CardTitle className="mb-3 text-red-500">⚠️ Danger zone</CardTitle>
+        <CardTitle className="mb-3 flex items-center gap-2 text-red-500"><AlertTriangle className="h-4 w-4" /> Danger zone</CardTitle>
         <div className="flex flex-wrap gap-2">
           <Button variant="soft" size="sm" onClick={async () => { await signOut(); router.replace("/login"); }}>
             <LogOut className="h-4 w-4" /> {t("auth.logout")}

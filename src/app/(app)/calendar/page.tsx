@@ -16,7 +16,7 @@ import { EmptyState, Skeleton } from "@/components/ui/empty-state";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/components/ui/toast";
 import { formatDateTime } from "@/lib/utils/format";
-import { ChevronLeft, ChevronRight, MapPin, Pencil, Plus, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, MapPin, Pencil, Plus, Trash2 } from "lucide-react";
 import type { FamilyEvent } from "@/lib/types";
 
 const dayKey = (date: Date) =>
@@ -225,7 +225,7 @@ export default function CalendarPage() {
                         </button>
                       ))}
                       <span className="ml-auto flex items-center gap-1 text-xs font-bold text-muted-foreground">
-                        👥 {going}
+                        <span className="inline-flex items-center gap-1"><img src="/cats/cat-paw.png" alt="" className="h-4 w-4 object-contain" />{going}</span>
                         {e.createdBy === firebaseUser?.uid && (
                           <>
                             <button onClick={() => openEdit(e)} className="ml-1 rounded-full p-1.5 hover:bg-muted"><Pencil className="h-3.5 w-3.5" /></button>
@@ -251,7 +251,7 @@ export default function CalendarPage() {
             <Field label={t("calendar.eventDate")}>
               <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
             </Field>
-            <Field label="⏰">
+            <Field label={<span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> Jam</span>}>
               <Input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
             </Field>
           </div>
