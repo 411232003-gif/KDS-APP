@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
 import {
   EmailAuthProvider, reauthenticateWithCredential, updatePassword, deleteUser,
@@ -15,7 +14,7 @@ import { useAuth } from "@/features/auth/auth-context";
 import { useFamily } from "@/features/family/family-context";
 import { createInvitation, revokeInvitation } from "@/features/family/family-service";
 import { changePasswordSchema } from "@/lib/validations";
-import { env, envStatus } from "@/lib/env";
+import { env } from "@/lib/env";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
@@ -24,7 +23,7 @@ import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/components/ui/toast";
 import { useEffect } from "react";
 import type { Invitation } from "@/lib/types";
-import { AlertTriangle, Bell, Copy, KeyRound, Link2, LogOut, Monitor, Moon, Plug, Sun, Trash2, UserX } from "lucide-react";
+import { AlertTriangle, Bell, Copy, KeyRound, Link2, LogOut, Trash2, UserX } from "lucide-react";
 import { MembersCard } from "@/features/family/members-card";
 import { renameFamily } from "@/features/family/family-service-addons";
 import { ModeSwitch } from "@/features/theme/mode-switch";
@@ -33,8 +32,7 @@ export default function SettingsPage() {
   const fb = getFirebase();
   const { firebaseUser, profile, signOut } = useAuth();
   const { family, myRole } = useFamily();
-  const { theme, setTheme } = useTheme();
-  const { t, locale, setLocale } = useI18n();
+   const { t, locale, setLocale } = useI18n();
   const { toast } = useToast();
   const router = useRouter();
   const [invites, setInvites] = useState<Invitation[]>([]);
@@ -44,8 +42,7 @@ export default function SettingsPage() {
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
-  const status = envStatus();
-
+ 
   useEffect(() => {
     if (!fb || !family) return;
     const q = query(collection(fb.db, paths.invitations(family.id)), orderBy("createdAt", "desc"));
@@ -111,24 +108,6 @@ export default function SettingsPage() {
   return (
     <div className="max-w-2xl space-y-5">
       <h1 className="text-2xl font-black">{t("settings.title")}</h1>
-
-      <Card>
-        <CardTitle className="mb-3 flex items-center gap-2"><Moon className="h-4 w-4" /> {t("settings.theme")}</CardTitle>
-        <div className="flex gap-2">
-          {(["light", "dark", "system"] as const).map((th) => (
-            <button
-              key={th}
-              onClick={() => setTheme(th)}
-              className={`flex-1 rounded-2xl px-3 py-2.5 text-sm font-bold transition ${
-                theme === th ? "bg-gradient-to-r from-fam-pink to-fam-purple text-white shadow-puffy-sm" : "bg-muted"
-              }`}
-            >
-              {th === "light" ? <Sun className="mr-1 inline h-4 w-4" /> : th === "dark" ? <Moon className="mr-1 inline h-4 w-4" /> : <Monitor className="mr-1 inline h-4 w-4" />}
-              {t(`settings.theme.${th}` as never)}
-            </button>
-          ))}
-        </div>
-      </Card>
 
       <Card>
         <CardTitle className="mb-3 flex items-center gap-2"><img src="/cats/cat-bow.png" alt="" className="h-6 w-6 object-contain" /> {t("settings.mode")}</CardTitle>
@@ -202,7 +181,7 @@ export default function SettingsPage() {
             className="mt-2"
             onClick={() => Notification.requestPermission().then((p) => toast(p === "granted" ? "on" : "off", "info"))}
           >
-            <Bell className="h-4 w-4" /> {typeof Notification !== "undefined" && Notification.permission === "granted" ? "Push aktif" : "Izinkan push"}
+            <Bell className="h-4 w-4" /> {typeof Notification !== "undefined" && Notification.permission === "granted" ? t("settings.notifOn") : t("settings.notifEnable")}
           </Button>
         )}
       </Card>
@@ -217,20 +196,8 @@ export default function SettingsPage() {
         </div>
       </Card>
 
-      <Card>
-        <CardTitle className="mb-3 flex items-center gap-2"><Plug className="h-4 w-4" /> Integrasi</CardTitle>
-        <ul className="space-y-1 text-xs">
-          {Object.entries(status).map(([k, v]) => (
-            <li key={k} className="flex items-center justify-between">
-              <span className="font-mono">{k}</span>
-              <span className={v.ok ? "font-bold text-emerald-500" : "font-bold text-amber-500"}>{v.ok ? "✓" : "setup"}</span>
-            </li>
-          ))}
-        </ul>
-      </Card>
-
       <Card className="border-red-200 dark:border-red-500/30">
-        <CardTitle className="mb-3 flex items-center gap-2 text-red-500"><AlertTriangle className="h-4 w-4" /> Danger zone</CardTitle>
+        <CardTitle className="mb-3 flex items-center gap-2 text-red-500"><AlertTriangle className="h-4 w-4" /> {t("settings.danger")}</CardTitle>
         <div className="flex flex-wrap gap-2">
           <Button variant="soft" size="sm" onClick={async () => { await signOut(); router.replace("/login"); }}>
             <LogOut className="h-4 w-4" /> {t("auth.logout")}
