@@ -97,3 +97,4 @@ Detail lengkap: **ENV_SETUP.md**.
   pola verifikasinya sudah ada di `src/app/api/livekit/token`.
 - GIF picker pihak ketiga (GIPHY dll.) belum dikonfigurasi — kirim gambar/
   stiker tetap berfungsi.
+# KDS-APP
