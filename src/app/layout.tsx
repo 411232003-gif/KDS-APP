@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   description: "Your People, Your Memories, Your Little World. A private family social platform.",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, statusBarStyle: "default", title: "Famora" },
+  other: { "mobile-web-app-capable": "yes" },
   icons: { icon: "/icons/icon-192.png", apple: "/icons/icon-192.png" },
 };
 
