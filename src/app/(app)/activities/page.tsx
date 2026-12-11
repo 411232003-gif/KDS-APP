@@ -1,0 +1,350 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useFamily } from "@/features/family/family-context";
+import { Card, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Modal } from "@/components/ui/modal";
+import { useI18n } from "@/lib/i18n";
+import { useToast } from "@/components/ui/toast";
+import { cn } from "@/lib/utils/cn";
+import { Sparkles } from "lucide-react";
+
+type Game = "spin" | "tod" | "quiz" | "guess" | "wyr";
+
+const TRUTHS = [
+  "Apa kenangan masa kecil yang paling kamu rindukan?",
+  "Siapa anggota keluarga yang paling sering kamu chat?",
+  "Apa makanan buatan keluarga yang paling kamu suka?",
+  "Hal paling memalukan yang pernah terjadi di keluarga?",
+  "Kalau bisa liburan bareng keluarga, mau ke mana?",
+  "Apa kebiasaan anehmu yang tidak diketahui keluarga?",
+];
+const DARES = [
+  "Tirukan gaya bicara salah satu anggota keluarga!",
+  "Kirim stiker paling lucu ke grup keluarga sekarang!",
+  "Nyanyikan lagu favoritmu selama 30 detik!",
+  "Puji tiga anggota keluarga dengan jujur!",
+  "Ceritakan mimpi paling aneh yang pernah kamu alami!",
+  "Upload foto jadul kamu ke album keluarga!",
+];
+const QUIZ = [
+  { q: "Siapa yang paling sering bangun paling pagi?", opts: null },
+  { q: "Makanan apa yang paling sering ada saat kumpul keluarga?", opts: null },
+  { q: "Film keluarga favorit kita?", opts: null },
+  { q: "Siapa yang paling hobi foto-foto?", opts: null },
+  { q: "Lagu yang paling sering dinyanyikan bareng?", opts: null },
+];
+const WYR = [
+  ["Liburan ke pantai", "Liburan ke gunung"],
+  ["Makanan manis selamanya", "Makanan pedas selamanya"],
+  ["Nonton film bareng", "Main game bareng"],
+  ["Masak di rumah", "Pesan makanan"],
+  ["Kumpul pagi-pagi", "Kumpul malam-malam"],
+  ["Foto candid", "Foto pose rapi"],
+];
+
+export default function ActivitiesPage() {
+  const { members } = useFamily();
+  const { t } = useI18n();
+  
+  const [game, setGame] = useState<Game | null>(null);
+
+  const GAMES: { id: Game; icon: string; name: string }[] = [
+    { id: "spin", icon: "🎡", name: t("games.spin") },
+    { id: "tod", icon: "🎭", name: t("games.tod") },
+    { id: "quiz", icon: "❓", name: t("games.quiz") },
+    { id: "guess", icon: "🕵️", name: t("games.guessWho") },
+    { id: "wyr", icon: "⚖️", name: t("games.wyr") },
+  ];
+
+  return (
+    <div className="space-y-5">
+      <h1 className="text-2xl font-black">{t("activities.title")}</h1>
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+        {GAMES.map((g) => (
+          <button key={g.id} onClick={() => setGame(g.id)} className="card-3d group p-6 text-center transition hover:-translate-y-1">
+            <span className="block text-4xl transition group-hover:scale-110">{g.icon}</span>
+            <p className="mt-2 text-sm font-extrabold">{g.name}</p>
+          </button>
+        ))}
+      </div>
+
+      <SpinWheel open={game === "spin"} onClose={() => setGame(null)} players={members.map((m) => m.displayName)} />
+      <TruthOrDare open={game === "tod"} onClose={() => setGame(null)} />
+      <QuizGame open={game === "quiz"} onClose={() => setGame(null)} />
+      <GuessWho open={game === "guess"} onClose={() => setGame(null)} players={members.map((m) => m.displayName)} />
+      <WouldYouRather open={game === "wyr"} onClose={() => setGame(null)} />
+      <AiCard />
+    </div>
+  );
+}
+
+function AiCard() {
+  const { t } = useI18n();
+  const { toast } = useToast();
+  
+  const [out, setOut] = useState("");
+  const [busy, setBusy] = useState(false);
+  const ask = async () => {
+    setBusy(true);
+    try {
+      const res = await fetch("/api/ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "activity", context: "keluarga kecil, akhir pekan" }),
+      });
+      if (!res.ok) throw new Error();
+      setOut((await res.json()).text);
+    } catch {
+      toast(t("ai.setup"), "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Card className="bg-gradient-to-br from-fam-softpink/80 to-fam-lavender/60 dark:from-fam-muted dark:to-fam-muted">
+      <CardTitle className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-fam-purple" /> {t("ai.assistant")}</CardTitle>
+      <p className="mt-1 text-xs text-muted-foreground">Ide aktivitas keluarga dari AI (opsional)</p>
+      <Button variant="soft" size="sm" className="mt-3" onClick={ask} loading={busy}>
+        ✨ {t("ai.caption")}
+      </Button>
+      {out && <p className="mt-3 whitespace-pre-line rounded-2xl bg-card/70 p-3 text-sm">{out}</p>}
+    </Card>
+  );
+}
+
+/* ── Spin the Wheel ── */
+function SpinWheel({ open, onClose, players }: { open: boolean; onClose: () => void; players: string[] }) {
+  const { t } = useI18n();
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [angle, setAngle] = useState(0);
+  const [spinning, setSpinning] = useState(false);
+  const [winner, setWinner] = useState<string | null>(null);
+  const colors = ["#F6A9C7", "#DCCBFF", "#FFC6A8", "#B69AE8", "#FFE0EC", "#FFB3D1"];
+
+  useEffect(() => {
+    const ctx = canvasRef.current?.getContext("2d");
+    if (!ctx || players.length === 0) return;
+    const S = 320, c = S / 2;
+    ctx.clearRect(0, 0, S, S);
+    const seg = (Math.PI * 2) / players.length;
+    players.forEach((p, i) => {
+      ctx.beginPath();
+      ctx.moveTo(c, c);
+      ctx.arc(c, c, c - 6, angle + i * seg, angle + (i + 1) * seg);
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.fill();
+      ctx.save();
+      ctx.translate(c, c);
+      ctx.rotate(angle + i * seg + seg / 2);
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#fff";
+      ctx.font = "700 15px Nunito, sans-serif";
+      ctx.fillText(p.slice(0, 12), c - 20, 5);
+      ctx.restore();
+    });
+    // pointer
+    ctx.beginPath();
+    ctx.moveTo(c - 12, 8);
+    ctx.lineTo(c + 12, 8);
+    ctx.lineTo(c, 34);
+    ctx.fillStyle = "#493A4A";
+    ctx.fill();
+  }, [angle, players]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const spin = () => {
+    if (spinning || players.length === 0) return;
+    setSpinning(true);
+    setWinner(null);
+    const target = angle + Math.PI * 8 + Math.random() * Math.PI * 2;
+    const start = angle;
+    const dur = 3200;
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - t0) / dur);
+      const ease = 1 - Math.pow(1 - p, 3);
+      const a = start + (target - start) * ease;
+      setAngle(a);
+      if (p < 1) requestAnimationFrame(tick);
+      else {
+        setSpinning(false);
+        const seg = (Math.PI * 2) / players.length;
+        const normalized = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const pointer = (Math.PI * 1.5); // top
+        const idx = Math.floor((((pointer - normalized) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / seg);
+        setWinner(players[idx]);
+      }
+    };
+    requestAnimationFrame(tick);
+  };
+
+  return (
+    <Modal open={open} onClose={onClose} title={t("games.spin")}>
+      <div className="flex flex-col items-center gap-4">
+        <canvas ref={canvasRef} width={320} height={320} className="max-w-full" />
+        {winner && <p className="animate-pop text-2xl font-black">🎉 {winner}!</p>}
+        <Button onClick={spin} loading={spinning} disabled={players.length < 2}>
+          {players.length < 2 ? "Butuh ≥2 anggota" : t("games.spin.action")}
+        </Button>
+      </div>
+    </Modal>
+  );
+}
+
+/* ── Truth or Dare ── */
+function TruthOrDare({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useI18n();
+  const [card, setCard] = useState<{ kind: string; text: string } | null>(null);
+  const pick = (kind: string) => {
+    const arr = kind === "truth" ? TRUTHS : DARES;
+    setCard({ kind, text: arr[Math.floor(Math.random() * arr.length)] });
+  };
+  return (
+    <Modal open={open} onClose={onClose} title={t("games.tod")}>
+      <div className="flex flex-col items-center gap-4">
+        {card ? (
+          <div className={cn("w-full animate-pop rounded-4xl p-6 text-center shadow-puffy", card.kind === "truth" ? "bg-fam-lavender/70 dark:bg-fam-muted" : "bg-fam-softpink dark:bg-fam-muted")}>
+            <p className="text-xs font-extrabold uppercase tracking-widest text-fam-purple">{card.kind === "truth" ? "💭 " + t("games.truth") : "⚡ " + t("games.dare")}</p>
+            <p className="mt-3 text-lg font-extrabold">{card.text}</p>
+          </div>
+        ) : (
+          <p className="text-5xl">🎭</p>
+        )}
+        <div className="flex gap-2">
+          <Button variant="soft" onClick={() => pick("truth")}>💭 {t("games.truth")}</Button>
+          <Button onClick={() => pick("dare")}>⚡ {t("games.dare")}</Button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+/* ── Family Quiz ── */
+function QuizGame({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useI18n();
+  const { toast } = useToast();
+  
+  const [questions, setQuestions] = useState<string[]>(QUIZ.map((q) => q.q));
+  const [idx, setIdx] = useState(0);
+  const [scores, setScores] = useState<Record<string, number>>({});
+  const [name, setName] = useState("");
+  const genAI = async () => {
+    try {
+      const res = await fetch("/api/ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "quiz", context: "keluarga Indonesia" }),
+      });
+      if (!res.ok) throw new Error();
+      const text = (await res.json()).text as string;
+      const qs = text.split("\n").map((l) => l.split("|")[0]?.trim()).filter(Boolean).slice(0, 6);
+      if (qs.length) {
+        setQuestions(qs);
+        setIdx(0);
+      }
+    } catch {
+      toast(t("ai.setup"), "error");
+    }
+  };
+  return (
+    <Modal open={open} onClose={onClose} title={t("games.quiz")}>
+      <div className="space-y-4">
+        <div className="animate-pop rounded-4xl bg-fam-softpink p-6 text-center dark:bg-fam-muted">
+          <p className="text-xs font-extrabold text-fam-purple">#{idx + 1} / {questions.length}</p>
+          <p className="mt-2 text-lg font-extrabold">{questions[idx]}</p>
+        </div>
+        <div className="flex gap-2">
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Siapa yang benar?" className="input-soft flex-1" />
+          <Button
+            variant="soft"
+            disabled={!name.trim()}
+            onClick={() => {
+              setScores((s) => ({ ...s, [name]: (s[name] ?? 0) + 1 }));
+              setName("");
+              setIdx((i) => Math.min(i + 1, questions.length - 1));
+            }}
+          >
+            +1
+          </Button>
+        </div>
+        {Object.keys(scores).length > 0 && (
+          <div className="rounded-2xl bg-muted p-3 text-sm">
+            {Object.entries(scores).sort((a, b) => b[1] - a[1]).map(([n, s]) => (
+              <p key={n} className="font-bold">🏆 {n}: {s}</p>
+            ))}
+          </div>
+        )}
+        <div className="flex gap-2">
+          <Button variant="soft" className="flex-1" onClick={() => setIdx((i) => (i + 1) % questions.length)}>{t("games.next")}</Button>
+          <Button variant="soft" className="flex-1" onClick={genAI}>✨ AI</Button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+/* ── Guess Who ── */
+function GuessWho({ open, onClose, players }: { open: boolean; onClose: () => void; players: string[] }) {
+  const { t } = useI18n();
+  const [target, setTarget] = useState<string | null>(null);
+  const [revealed, setRevealed] = useState(false);
+  const pick = () => {
+    setTarget(players[Math.floor(Math.random() * players.length)] ?? null);
+    setRevealed(false);
+  };
+  useEffect(() => {
+    if (open) pick();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+  return (
+    <Modal open={open} onClose={onClose} title={t("games.guessWho")}>
+      <div className="flex flex-col items-center gap-4">
+        <p className="text-center text-sm text-muted-foreground">
+          Semua menutup mata — satu pemain melihat nama, lalu mendeskripsikan tanpa menyebut nama!
+        </p>
+        <button
+          onClick={() => setRevealed(true)}
+          className="flex h-40 w-full items-center justify-center rounded-4xl bg-gradient-to-br from-fam-purple to-fam-pink text-white shadow-puffy"
+        >
+          {revealed ? <span className="animate-pop text-3xl font-black">{target ?? "🎲"}</span> : <span className="text-lg font-bold">👀 Ketuk untuk melihat</span>}
+        </button>
+        <Button variant="soft" onClick={pick}>🔀 Acak ulang</Button>
+      </div>
+    </Modal>
+  );
+}
+
+/* ── Would You Rather ── */
+function WouldYouRather({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useI18n();
+  const [idx, setIdx] = useState(0);
+  const [votes, setVotes] = useState<[number, number]>([0, 0]);
+  const pair = WYR[idx % WYR.length];
+  return (
+    <Modal open={open} onClose={onClose} title={t("games.wyr")}>
+      <div className="space-y-3">
+        {[0, 1].map((i) => (
+          <button
+            key={i}
+            onClick={() => setVotes((v) => (i === 0 ? [v[0] + 1, v[1]] : [v[0], v[1] + 1]))}
+            className={cn(
+              "w-full rounded-4xl p-6 text-center font-extrabold shadow-puffy-sm transition hover:scale-[1.02]",
+              i === 0 ? "bg-fam-softpink dark:bg-fam-muted" : "bg-fam-lavender/70 dark:bg-fam-muted"
+            )}
+          >
+            {pair[i]}
+            {(votes[0] + votes[1]) > 0 && (
+              <span className="mt-2 block text-xs font-black text-fam-purple">
+                {Math.round((votes[i as 0 | 1] / (votes[0] + votes[1])) * 100)}% ({votes[i as 0 | 1]})
+              </span>
+            )}
+          </button>
+        ))}
+        <Button variant="soft" className="w-full" onClick={() => { setIdx((i) => i + 1); setVotes([0, 0]); }}>
+          {t("games.next")} →
+        </Button>
+      </div>
+    </Modal>
+  );
+}

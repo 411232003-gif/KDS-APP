@@ -1,0 +1,136 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function isMember(familyId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/families/$(familyId)/members/$(uid()));
+    }
+    function memberRole(familyId) {
+      return get(/databases/$(database)/documents/families/$(familyId)/members/$(uid())).data.role;
+    }
+    function isFamilyAdmin(familyId) {
+      return isMember(familyId) && memberRole(familyId) in ["owner", "admin"];
+    }
+    function inConversation() {
+      return signedIn()
+        && uid() in resource.data.memberIds;
+    }
+    function validMessage() {
+      let d = request.resource.data;
+      return signedIn()
+        && d.senderId == uid()
+        && d.type in ["text", "image", "voice", "sticker", "system"]
+        && d.text is string
+        && d.text.size() <= 4000;
+    }
+
+    // ── users: anyone signed-in may read (needed for member lists), self-write ──
+    match /users/{userId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && uid() == userId;
+      allow update: if signedIn() && uid() == userId;
+      allow delete: if signedIn() && uid() == userId;
+    }
+
+    // ── families & subcollections ──
+    match /families/{familyId} {
+      allow read: if isMember(familyId);
+      allow create: if signedIn()
+        && request.resource.data.createdBy == uid()
+        && uid() in request.resource.data.memberIds;
+      allow update: if isMember(familyId);
+      allow delete: if isMember(familyId) && memberRole(familyId) == "owner";
+
+      match /members/{memberId} {
+        allow read: if isMember(familyId);
+        // joining is done via invitation transaction; allow self-add
+        allow create: if signedIn() && uid() == memberId;
+        allow update: if isFamilyAdmin(familyId) || uid() == memberId;
+        allow delete: if isFamilyAdmin(familyId) || uid() == memberId;
+      }
+
+      match /invitations/{invitationId} {
+        // any signed-in user may read via collectionGroup to VALIDATE a code
+        allow read: if signedIn();
+        allow create, update, delete: if isMember(familyId);
+      }
+
+      match /albums/{albumId} {
+        allow read: if isMember(familyId);
+        allow create, update, delete: if isMember(familyId);
+      }
+
+      match /photos/{photoId} {
+        allow read: if isMember(familyId);
+        allow create: if isMember(familyId) && request.resource.data.uploaderId == uid();
+        allow update: if isMember(familyId);
+        allow delete: if isMember(familyId)
+          && (resource.data.uploaderId == uid() || isFamilyAdmin(familyId));
+
+        match /comments/{commentId} {
+          allow read: if isMember(familyId);
+          allow create: if isMember(familyId) && request.resource.data.authorId == uid();
+          allow delete: if isMember(familyId)
+            && (resource.data.authorId == uid() || isFamilyAdmin(familyId));
+          allow update: if false;
+        }
+      }
+    }
+
+    // ── conversations (direct + group) ──
+    match /conversations/{conversationId} {
+      allow read: if inConversation();
+      allow create: if signedIn()
+        && request.resource.data.familyId is string
+        && uid() in request.resource.data.memberIds
+        && exists(/databases/$(database)/documents/families/$(request.resource.data.familyId)/members/$(uid()));
+      allow update: if inConversation();
+      allow delete: if inConversation()
+        && resource.data.createdBy == uid();
+
+      match /messages/{messageId} {
+        allow read: if inConversation();
+        allow create: if inConversation() && validMessage();
+        allow update: if inConversation();
+        allow delete: if inConversation() && resource.data.senderId == uid();
+      }
+    }
+
+    // ── voice rooms ──
+    match /voiceRooms/{roomId} {
+      allow read: if isMember(resource.data.familyId);
+      allow create: if signedIn()
+        && exists(/databases/$(database)/documents/families/$(request.resource.data.familyId)/members/$(uid()));
+      allow update, delete: if isMember(resource.data.familyId);
+    }
+
+    // ── events ──
+    match /events/{eventId} {
+      allow read: if isMember(resource.data.familyId);
+      allow create: if signedIn()
+        && exists(/databases/$(database)/documents/families/$(request.resource.data.familyId)/members/$(uid()));
+      allow update, delete: if isMember(resource.data.familyId);
+    }
+
+    // ── notifications: recipient only ──
+    match /notifications/{notificationId} {
+      allow read, update: if signedIn() && resource.data.userId == uid();
+      allow create: if signedIn();
+      allow delete: if signedIn() && resource.data.userId == uid();
+    }
+
+    // ── stickers ──
+    match /stickers/{stickerId} {
+      allow read: if signedIn();
+      allow create, delete: if signedIn();
+      allow update: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

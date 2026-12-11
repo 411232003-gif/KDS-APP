@@ -3,25 +3,183 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --pink: #f6a9c7;
+  --soft-pink: #ffe0ec;
+  --lavender: #dccbff;
+  --purple: #b69ae8;
+  --peach: #ffc6a8;
+  --cream: #fff8f2;
+  --ink: #493a4a;
+  --dark: #302635;
+
+  --background: #fff8f2;
+  --foreground: #493a4a;
+  --card: #ffffff;
+  --card-foreground: #493a4a;
+  --muted: #ffeef5;
+  --muted-foreground: #8a7588;
+  --border: #f3d9e6;
+  --primary: #f6a9c7;
+  --primary-foreground: #493a4a;
+  --font-sans: "Nunito", "Plus Jakarta Sans", system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+.dark {
+  --background: #241d29;
+  --foreground: #f4e9f1;
+  --card: #302635;
+  --card-foreground: #f4e9f1;
+  --muted: #3b3042;
+  --muted-foreground: #b9a5bd;
+  --border: #4a3c52;
+  --primary: #f6a9c7;
+  --primary-foreground: #302635;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  color: var(--foreground);
   background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  min-height: 100dvh;
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
+/* Soft pink gradient app backdrop with organic blobs */
+.app-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 50% at 15% 0%, rgba(246, 169, 199, 0.35), transparent 70%),
+    radial-gradient(50% 40% at 90% 10%, rgba(220, 203, 255, 0.4), transparent 70%),
+    radial-gradient(45% 45% at 80% 90%, rgba(255, 198, 168, 0.3), transparent 70%),
+    var(--background);
+}
+.dark .app-bg {
+  background:
+    radial-gradient(60% 50% at 15% 0%, rgba(182, 154, 232, 0.14), transparent 70%),
+    radial-gradient(50% 40% at 90% 10%, rgba(246, 169, 199, 0.12), transparent 70%),
+    radial-gradient(45% 45% at 80% 90%, rgba(255, 198, 168, 0.08), transparent 70%),
+    var(--background);
+}
+
+.blob {
+  position: absolute;
+  border-radius: 46% 54% 60% 40% / 55% 45% 55% 45%;
+  filter: blur(2px);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.glass {
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.btn-puffy {
+  @apply inline-flex items-center justify-center gap-2 rounded-full font-bold transition-all duration-150 active:translate-y-[3px] active:shadow-none select-none;
+  background: linear-gradient(135deg, var(--pink), var(--purple));
+  color: #fff;
+  box-shadow: 0 5px 0 rgba(150, 104, 183, 0.35), 0 14px 26px -12px rgba(182, 154, 232, 0.7);
+  text-shadow: 0 1px 2px rgba(73, 58, 74, 0.15);
+}
+.btn-puffy:hover {
+  filter: brightness(1.05);
+}
+.btn-puffy:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-soft {
+  @apply inline-flex items-center justify-center gap-2 rounded-full font-bold transition-all duration-150 active:translate-y-[2px] select-none;
+  background: var(--muted);
+  color: var(--foreground);
+  box-shadow: 0 3px 0 rgba(73, 58, 74, 0.08);
+}
+.btn-soft:hover {
+  background: color-mix(in srgb, var(--muted) 70%, var(--pink));
+}
+
+.card-3d {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 1.75rem;
+  box-shadow: 0 4px 0 rgba(73, 58, 74, 0.06), 0 20px 40px -20px rgba(182, 154, 232, 0.35);
+}
+
+.input-soft {
+  @apply w-full rounded-2xl border bg-card px-4 py-3 text-sm outline-none transition;
+  border-color: var(--border);
+  color: var(--foreground);
+}
+.input-soft:focus {
+  border-color: var(--pink);
+  box-shadow: 0 0 0 4px rgba(246, 169, 199, 0.25);
+}
+.input-soft::placeholder {
+  color: var(--muted-foreground);
+}
+
+.scrollbar-cute::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scrollbar-cute::-webkit-scrollbar-thumb {
+  background: var(--pink);
+  border-radius: 99px;
+}
+.scrollbar-cute::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Voice-room speaking wave bars */
+.voice-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 16px;
+}
+.voice-wave span {
+  width: 3px;
+  height: 100%;
+  border-radius: 99px;
+  background: currentColor;
+  animation: wave 1s ease-in-out infinite;
+}
+.voice-wave span:nth-child(2) { animation-delay: 0.15s; }
+.voice-wave span:nth-child(3) { animation-delay: 0.3s; }
+.voice-wave span:nth-child(4) { animation-delay: 0.45s; }
+
+/* safe areas for mobile */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.skeleton {
+  @apply animate-pulse rounded-2xl;
+  background: color-mix(in srgb, var(--muted) 80%, var(--border));
+}
+
+/* LiveKit overrides to match Famora */
+.lk-participant-tile {
+  border-radius: 1.5rem !important;
+}
+
+.menu-item {
+  @apply flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-bold transition hover:bg-muted;
 }

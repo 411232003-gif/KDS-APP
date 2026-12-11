@@ -1,0 +1,28 @@
+/** Central Firestore path helpers so every module uses the same layout. */
+export const paths = {
+  user: (uid: string) => `users/${uid}`,
+  family: (fid: string) => `families/${fid}`,
+  members: (fid: string) => `families/${fid}/members`,
+  member: (fid: string, uid: string) => `families/${fid}/members/${uid}`,
+  invitations: (fid: string) => `families/${fid}/invitations`,
+  invitation: (fid: string, iid: string) => `families/${fid}/invitations/${iid}`,
+  albums: (fid: string) => `families/${fid}/albums`,
+  album: (fid: string, aid: string) => `families/${fid}/albums/${aid}`,
+  photos: (fid: string) => `families/${fid}/photos`,
+  photo: (fid: string, pid: string) => `families/${fid}/photos/${pid}`,
+  photoComments: (fid: string, pid: string) => `families/${fid}/photos/${pid}/comments`,
+  conversations: "conversations",
+  conversation: (cid: string) => `conversations/${cid}`,
+  messages: (cid: string) => `conversations/${cid}/messages`,
+  message: (cid: string, mid: string) => `conversations/${cid}/messages/${mid}`,
+  voiceRooms: "voiceRooms",
+  voiceRoom: (rid: string) => `voiceRooms/${rid}`,
+  events: "events",
+  event: (eid: string) => `events/${eid}`,
+  notifications: "notifications",
+  notification: (nid: string) => `notifications/${nid}`,
+  stickers: "stickers",
+  // RTDB
+  status: (uid: string) => `status/${uid}`,
+  typing: (cid: string) => `typing/${cid}`,
+};

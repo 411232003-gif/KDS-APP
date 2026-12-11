@@ -1,0 +1,188 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/features/auth/auth-context";
+import { useFamily } from "@/features/family/family-context";
+import { useConversations } from "@/lib/hooks/data";
+import { usePresence } from "@/lib/hooks/use-presence";
+import { startDirectConversation, createGroupConversation } from "@/features/messaging/chat-service";
+import { Avatar } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Field, Input, Textarea } from "@/components/ui/input";
+import { Modal } from "@/components/ui/modal";
+import { EmptyState, Skeleton } from "@/components/ui/empty-state";
+import { useI18n } from "@/lib/i18n";
+import { useToast } from "@/components/ui/toast";
+import { timeAgo } from "@/lib/utils/format";
+import { MessageCirclePlus, Search, Users } from "lucide-react";
+
+export default function ChatPage() {
+  const { firebaseUser, profile } = useAuth();
+  const { family, members } = useFamily();
+  const { t, locale } = useI18n();
+  const { toast } = useToast();
+  const router = useRouter();
+  const { conversations, loading } = useConversations(family?.id ?? null, firebaseUser?.uid ?? null);
+  const [search, setSearch] = useState("");
+  const [newChatOpen, setNewChatOpen] = useState(false);
+  const [groupOpen, setGroupOpen] = useState(false);
+  const [gName, setGName] = useState("");
+  const [gDesc, setGDesc] = useState("");
+  const [gMembers, setGMembers] = useState<string[]>([]);
+
+  const otherUids = conversations.filter((c) => c.type === "direct").map((c) => c.memberIds.find((u) => u !== firebaseUser?.uid) ?? "");
+  const presence = usePresence(otherUids);
+
+  const convTitle = (c: (typeof conversations)[number]) => {
+    if (c.type === "group") return c.name ?? "Grup";
+    const other = members.find((m) => m.uid === c.memberIds.find((u) => u !== firebaseUser?.uid));
+    return other?.displayName ?? "…";
+  };
+
+  const filtered = useMemo(
+    () => conversations.filter((c) => convTitle(c).toLowerCase().includes(search.toLowerCase())),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [conversations, search, members]
+  );
+
+  const unread = (c: (typeof conversations)[number]) => {
+    if (!firebaseUser || !c.lastMessageAt) return false;
+    const mine = c.lastRead?.[firebaseUser.uid];
+    return !mine || c.lastMessageAt.toMillis() > mine.toMillis();
+  };
+
+  const startDm = async (otherUid: string) => {
+    if (!family || !firebaseUser || !profile) return;
+    const cid = await startDirectConversation(family.id, { uid: firebaseUser.uid, name: profile.displayName }, otherUid);
+    setNewChatOpen(false);
+    router.push(`/chat/${cid}`);
+  };
+
+  const createGroup = async () => {
+    if (!family || !firebaseUser || !gName.trim() || gMembers.length === 0) return;
+    try {
+      const gid = await createGroupConversation(family.id, firebaseUser.uid, gName.trim(), gDesc.trim(), gMembers);
+      setGroupOpen(false);
+      router.push(`/groups/${gid}`);
+    } catch (e) {
+      toast((e as Error).message, "error");
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-black">{t("chat.title")}</h1>
+        <div className="flex gap-2">
+          <Button variant="soft" onClick={() => setNewChatOpen(true)}>
+            <MessageCirclePlus className="h-4 w-4" /> {t("chat.newChat")}
+          </Button>
+          <Button onClick={() => setGroupOpen(true)}>
+            <Users className="h-4 w-4" /> {t("chat.newGroup")}
+          </Button>
+        </div>
+      </div>
+
+      <div className="relative">
+        <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("chat.search")} className="pl-11" />
+      </div>
+
+      {loading ? (
+        <div className="space-y-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-16" />)}</div>
+      ) : filtered.length === 0 ? (
+        <Card>
+          <EmptyState emoji="💌" title={t("chat.empty")} action={<Button onClick={() => setNewChatOpen(true)}>{t("chat.newChat")}</Button>} />
+        </Card>
+      ) : (
+        <div className="space-y-1.5">
+          {filtered.map((c) => {
+            const other = c.type === "direct" ? c.memberIds.find((u) => u !== firebaseUser?.uid) : undefined;
+            const m = members.find((x) => x.uid === other);
+            const isGroup = c.type === "group";
+            return (
+              <Link
+                key={c.id}
+                href={isGroup ? `/groups/${c.id}` : `/chat/${c.id}`}
+                className="card-3d flex items-center gap-3 p-3 transition hover:-translate-y-0.5"
+              >
+                <Avatar
+                  src={isGroup ? c.photoURL : m?.photoURL}
+                  name={convTitle(c)}
+                  size={48}
+                  online={!isGroup && other ? presence[other] ?? false : null}
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="truncate font-extrabold">{convTitle(c)}</p>
+                    <span className="shrink-0 text-[10px] font-bold text-muted-foreground">
+                      {c.lastMessageAt ? timeAgo(c.lastMessageAt.toDate(), locale === "id" ? "id-ID" : "en-US") : ""}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="truncate text-sm text-muted-foreground">
+                      {c.lastMessage ? `${c.lastMessage.senderName}: ${c.lastMessage.text}` : "…"}
+                    </p>
+                    {unread(c) && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-fam-pink" />}
+                  </div>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      )}
+
+      <Modal open={newChatOpen} onClose={() => setNewChatOpen(false)} title={t("chat.selectMember")}>
+        <div className="space-y-1">
+          {members
+            .filter((m) => m.uid !== firebaseUser?.uid)
+            .map((m) => (
+              <button
+                key={m.uid}
+                onClick={() => startDm(m.uid)}
+                className="flex w-full items-center gap-3 rounded-2xl p-2.5 transition hover:bg-muted"
+              >
+                <Avatar src={m.photoURL} name={m.displayName} size={40} online={presence[m.uid] ?? false} />
+                <span className="text-sm font-bold">{m.displayName}</span>
+              </button>
+            ))}
+        </div>
+      </Modal>
+
+      <Modal open={groupOpen} onClose={() => setGroupOpen(false)} title={t("chat.newGroup")}>
+        <div className="space-y-4">
+          <Field label={t("chat.groupName")}>
+            <Input value={gName} onChange={(e) => setGName(e.target.value)} />
+          </Field>
+          <Field label={t("chat.groupDesc")}>
+            <Textarea value={gDesc} onChange={(e) => setGDesc(e.target.value)} />
+          </Field>
+          <div>
+            <p className="mb-2 text-xs font-extrabold uppercase text-muted-foreground">{t("chat.members")}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {members
+                .filter((m) => m.uid !== firebaseUser?.uid)
+                .map((m) => (
+                  <button
+                    key={m.uid}
+                    onClick={() => setGMembers((g) => (g.includes(m.uid) ? g.filter((x) => x !== m.uid) : [...g, m.uid]))}
+                    className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                      gMembers.includes(m.uid) ? "bg-fam-pink text-white shadow-puffy-sm" : "bg-muted"
+                    }`}
+                  >
+                    {m.displayName}
+                  </button>
+                ))}
+            </div>
+          </div>
+          <Button size="lg" className="w-full" disabled={!gName.trim() || gMembers.length === 0} onClick={createGroup}>
+            {t("common.create")}
+          </Button>
+        </div>
+      </Modal>
+    </div>
+  );
+}

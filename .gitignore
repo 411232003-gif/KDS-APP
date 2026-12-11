@@ -34,3 +34,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# famora
+.env.local
+.vercel
+playwright-report/
+test-results/
