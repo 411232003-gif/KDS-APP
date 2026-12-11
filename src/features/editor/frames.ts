@@ -122,7 +122,7 @@ export const FRAMES: FrameDef[] = [
       ctx.globalAlpha = 0.5;
       ctx.font = `600 ${Math.round(h * 0.035)}px Nunito, sans-serif`;
       ctx.textAlign = "center";
-      ctx.fillText("♡ famora ♡", w / 2, h - h * 0.028);
+      ctx.fillText("♡ dursel ♡", w / 2, h - h * 0.028);
       ctx.restore();
     },
   },

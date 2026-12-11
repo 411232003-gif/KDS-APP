@@ -18,10 +18,10 @@ function Splash() {
       <div className="flex flex-col items-center gap-4">
         <img
           src="/icons/icon-192.png"
-          alt="Famora"
+          alt="Dursel Official"
           className="h-20 w-20 animate-float rounded-4xl shadow-puffy"
         />
-        <p className="animate-pulse text-sm font-bold text-muted-foreground">Famora…</p>
+        <p className="animate-pulse text-sm font-bold text-muted-foreground">Dursel Official…</p>
       </div>
     </div>
   );

@@ -8,7 +8,7 @@ const PROMPTS: Record<string, string> = {
   activity: "Sarankan 5 ide aktivitas keluarga yang seru dan murah. Format: satu per baris, singkat. Konteks tambahan: ",
   quiz: "Buat 5 pertanyaan kuis seru tentang keluarga dalam bahasa Indonesia, satu per baris dengan format 'Tanya|jawaban'. Tema: ",
   title: "Sarankan 5 judul album scrapbook yang manis dalam bahasa Indonesia, satu per baris. Tema: ",
-  chat: "Jawab sebagai asisten keluarga bernama Famora dengan ramah, singkat, bahasa Indonesia. Pertanyaan: ",
+  chat: "Jawab sebagai asisten keluarga bernama Dursel dengan ramah, singkat, bahasa Indonesia. Pertanyaan: ",
 };
 
 /** POST /api/ai { action, context } — server-side Gemini call. */

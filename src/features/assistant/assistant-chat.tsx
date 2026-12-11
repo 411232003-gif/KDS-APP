@@ -179,7 +179,7 @@ export function AssistantChat() {
 
   return (
     <>
-      {/* Tombol mengambang — hati pink Famora */}
+      {/* Tombol mengambang — paw kucing Dursel */}
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label={t("assistant.open")}
@@ -200,7 +200,7 @@ export function AssistantChat() {
               <img src="/cats/cat-gray.png" alt="" className="h-full w-full object-cover" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold leading-tight">Famora</p>
+              <p className="text-sm font-bold leading-tight">Dursel</p>
               <p className="text-[11px] text-white/80">{t("assistant.subtitle")}</p>
             </div>
           </div>

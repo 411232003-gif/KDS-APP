@@ -11,10 +11,10 @@ const nunito = Nunito({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Famora", template: "%s · Famora" },
-  description: "Your People, Your Memories, Your Little World. A private family social platform.",
+  title: { default: "Dursel Official", template: "%s · Dursel Official" },
+  description: "Hal-hal kecil — aplikasi sosial keluarga privat.",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "Famora" },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "Dursel Official" },
   other: { "mobile-web-app-capable": "yes" },
   icons: {
     icon: [

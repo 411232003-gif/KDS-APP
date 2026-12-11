@@ -218,7 +218,7 @@ function EditorInner() {
     const blob = await exportBlob("image/png");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "famora-edit.png";
+    a.download = "dursel-edit.png";
     a.click();
   };
 

@@ -1,4 +1,4 @@
-/** Original Famora emoji-sticker pack (unicode art, zero asset weight). */
+/** Original Dursel emoji-sticker pack (unicode art, zero asset weight). */
 export const STICKER_PACK = [
   "🥰", "💗", "🧸", "🌸", "🎀", "⭐", "🍓", "☁️",
   "🌈", "🦋", "🍡", "🎂", "💌", "🪩", "🌷", "✨",

@@ -19,10 +19,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <Link href="/" className="relative z-10 flex flex-col items-center gap-2">
         <img
           src="/icons/icon-192.png"
-          alt="Famora"
+          alt="Dursel Official"
           className="h-16 w-16 animate-float rounded-[1.5rem] shadow-puffy md:h-20 md:w-20 md:rounded-[1.75rem]"
         />
-        <span className="text-2xl font-black text-white drop-shadow-md">Famora</span>
+        <span className="text-2xl font-black text-white drop-shadow-md">Dursel Official</span>
         <span className="text-center text-xs font-bold text-white/70">{t("app.tagline")}</span>
       </Link>
 

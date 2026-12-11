@@ -1,4 +1,4 @@
-/* Famora service worker — caches the app shell only.
+/* Dursel service worker — caches the app shell only.
    Private data (Firestore/Supabase media/chat) is NEVER cached. */
 const CACHE = "famora-shell-v1";
 const SHELL = ["/offline.html", "/manifest.webmanifest", "/icons/icon-192.png"];

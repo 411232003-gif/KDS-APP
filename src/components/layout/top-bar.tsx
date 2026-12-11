@@ -15,8 +15,8 @@ export function TopBar() {
   return (
     <header className="glass sticky top-0 z-30 flex items-center gap-3 border-b border-border px-4 py-3 pt-safe md:px-8">
       <Link href="/home" className="flex items-center gap-2 md:hidden">
-        <img src="/icons/icon-192.png" alt="Famora" className="h-9 w-9 rounded-2xl shadow-puffy-sm" />
-        <span className="text-lg font-black">Famora</span>
+        <img src="/icons/icon-192.png" alt="Dursel Official" className="h-9 w-9 rounded-2xl shadow-puffy-sm" />
+        <span className="text-lg font-black">Dursel Official</span>
       </Link>
       <div className="hidden md:block">
         <FamilySwitcher />

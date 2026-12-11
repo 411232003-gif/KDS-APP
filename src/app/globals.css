@@ -175,7 +175,7 @@ body {
   background: color-mix(in srgb, var(--muted) 80%, var(--border));
 }
 
-/* LiveKit overrides to match Famora */
+/* LiveKit overrides to match Dursel */
 .lk-participant-tile {
   border-radius: 1.5rem !important;
 }

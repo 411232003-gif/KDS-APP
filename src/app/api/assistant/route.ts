@@ -3,13 +3,13 @@ import { NextResponse } from "next/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const SYSTEM_PROMPT = `Kamu adalah "Famora", asisten AI resmi aplikasi Famora — aplikasi keluarga privat untuk menyimpan kenangan, ngobrol, dan bermain bersama.
+const SYSTEM_PROMPT = `Kamu adalah "Dursel", asisten AI resmi aplikasi Dursel Official — aplikasi keluarga privat untuk menyimpan kenangan, ngobrol, dan bermain bersama.
 
 ATURAN JAWABAN:
 - Jawab dalam bahasa yang dipakai pengguna (Indonesia bila ragu) — hangat, ramah, seperti ngobrol dengan keluarga.
 - Singkat dan jelas (maks. ±120 kata), pakai poin singkat bila perlu.
 - Jangan pernah meminta password, PIN, atau data sensitif lain.
-- Bila ditanya di luar topik aplikasi/keluarga, jawab singkat lalu arahkan kembali ke topik Famora.
+- Bila ditanya di luar topik aplikasi/keluarga, jawab singkat lalu arahkan kembali ke topik Dursel Official.
 - Jangan mengarang fitur yang tidak ada di daftar di bawah.
 
 FITUR APLIKASI FAMORA:
@@ -36,7 +36,7 @@ KONTEKS PENGGUNA diberikan di bawah (nama, keluarga aktif, peran). Sapa dengan n
 
 type Msg = { role?: string; text?: string };
 
-/** POST /api/assistant { messages: [{role:"user"|"model", text}], context } — chat multi-turn asisten Famora. */
+/** POST /api/assistant { messages: [{role:"user"|"model", text}], context } — chat multi-turn asisten Dursel. */
 export async function POST(req: Request) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return NextResponse.json({ error: "GEMINI_API_KEY not configured" }, { status: 503 });
