@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useAuth } from "@/features/auth/auth-context";
 import { useFamily } from "@/features/family/family-context";
 import { useConversations, useEvents, useRecentPhotos } from "@/lib/hooks/data";
+import { PhotoMarquee } from "@/features/albums/photo-marquee";
 import { usePresence } from "@/lib/hooks/use-presence";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Avatar } from "@/components/ui/avatar";
@@ -21,7 +22,7 @@ export default function HomePage() {
   const { family, members } = useFamily();
   const { t, locale } = useI18n();
   const loc = locale === "id" ? "id-ID" : "en-US";
-  const { photos, loading: photosLoading } = useRecentPhotos(family?.id ?? null);
+  const { photos, loading: photosLoading } = useRecentPhotos(family?.id ?? null, 24);
   const { conversations } = useConversations(family?.id ?? null, firebaseUser?.uid ?? null);
   const { events } = useEvents(family?.id ?? null);
   const presence = usePresence(members.map((m) => m.uid));
@@ -125,23 +126,7 @@ export default function HomePage() {
             ) : photos.length === 0 ? (
               <EmptyState emoji="📸" title={t("home.empty.photos")} />
             ) : (
-              <div className="grid grid-cols-3 gap-2">
-                {photos.slice(0, 9).map((p) => (
-                  <Link
-                    key={p.id}
-                    href={`/albums/${p.albumId}?photo=${p.id}`}
-                    className="group relative aspect-square overflow-hidden rounded-2xl"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={p.thumbUrl ?? p.url}
-                      alt={p.description || "photo"}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition group-hover:scale-105"
-                    />
-                  </Link>
-                ))}
-              </div>
+              <PhotoMarquee photos={photos} />
             )}
           </Card>
 

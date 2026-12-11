@@ -13,6 +13,8 @@ import {
   uploadPhoto, type UploadProgress,
 } from "@/features/albums/album-service";
 import { PhotoViewer } from "@/features/albums/photo-viewer";
+import { UploadCard } from "@/features/albums/upload-card";
+import { PhotoStack3D } from "@/features/albums/photo-stack-3d";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Input, Textarea } from "@/components/ui/input";
@@ -21,7 +23,7 @@ import { EmptyState, Skeleton } from "@/components/ui/empty-state";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/components/ui/toast";
 import { validateImageFile } from "@/lib/utils/image";
-import { ArrowLeft, Heart, ImagePlus, MoreVertical, Pencil, Trash2, Wand2 } from "lucide-react";
+import { ArrowLeft, Heart, ImagePlus, Layers, LayoutGrid, MoreVertical, Pencil, Trash2, Wand2 } from "lucide-react";
 import Link from "next/link";
 import type { Album, Photo } from "@/lib/types";
 
@@ -42,6 +44,7 @@ export default function AlbumDetailPage() {
   const [title, setTitle] = useState("");
   const [desc, setDesc] = useState("");
   const [uploads, setUploads] = useState<UploadProgress[]>([]);
+  const [view3d, setView3d] = useState(true);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -149,24 +152,7 @@ export default function AlbumDetailPage() {
         />
       </div>
 
-      {uploads.length > 0 && (
-        <Card className="space-y-2 p-4">
-          {uploads.map((u, i) => (
-            <div key={i}>
-              <div className="flex justify-between text-xs font-bold">
-                <span className="truncate">{u.file}</span>
-                <span>{u.error ? <span className="text-red-500">{u.error}</span> : `${u.progress}%`}</span>
-              </div>
-              <div className="mt-1 h-2 overflow-hidden rounded-full bg-muted">
-                <div
-                  className={`h-full rounded-full transition-all ${u.error ? "bg-red-400" : "bg-gradient-to-r from-fam-pink to-fam-purple"}`}
-                  style={{ width: `${u.progress}%` }}
-                />
-              </div>
-            </div>
-          ))}
-        </Card>
-      )}
+      {uploads.length > 0 && <UploadCard uploads={uploads} />}
 
       {loading ? (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -185,6 +171,28 @@ export default function AlbumDetailPage() {
           />
         </Card>
       ) : (
+        <>
+          <div className="flex justify-end gap-1">
+            <button
+              onClick={() => setView3d(true)}
+              className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold transition ${
+                view3d ? "bg-gradient-to-r from-fam-pink to-fam-purple text-white shadow-puffy-sm" : "bg-muted text-muted-foreground"
+              }`}
+            >
+              <Layers className="h-3.5 w-3.5" /> {t("albums.view3d")}
+            </button>
+            <button
+              onClick={() => setView3d(false)}
+              className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold transition ${
+                !view3d ? "bg-gradient-to-r from-fam-pink to-fam-purple text-white shadow-puffy-sm" : "bg-muted text-muted-foreground"
+              }`}
+            >
+              <LayoutGrid className="h-3.5 w-3.5" /> {t("albums.viewGrid")}
+            </button>
+          </div>
+          {view3d ? (
+            <PhotoStack3D photos={photos} onOpen={setViewer} />
+          ) : (
         <div className="columns-2 gap-3 md:columns-3 lg:columns-4 [&>*]:mb-3">
           {photos.map((p) => (
             <button
@@ -207,6 +215,8 @@ export default function AlbumDetailPage() {
             </button>
           ))}
         </div>
+          )}
+        </>
       )}
 
       <PhotoViewer

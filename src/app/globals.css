@@ -183,3 +183,97 @@ body {
 .menu-item {
   @apply flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-bold transition hover:bg-muted;
 }
+
+/* ── Infinite photo marquee rows (beranda) ─────────────────── */
+.fm-marquee {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.25rem 0;
+}
+.fm-marquee-row {
+  overflow: hidden;
+}
+.fm-marquee-inner {
+  display: flex;
+  width: max-content;
+  animation: fm-scroll var(--speed, 30s) linear infinite;
+  animation-direction: var(--dir, normal);
+}
+.fm-marquee:hover .fm-marquee-inner {
+  animation-play-state: paused;
+}
+.fm-fade {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: linear-gradient(
+    90deg,
+    var(--card) 0%,
+    transparent 12%,
+    transparent 88%,
+    var(--card) 100%
+  );
+}
+@keyframes fm-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ── 3D photo stack carousel (album) ───────────────────────── */
+.fm-stack {
+  position: relative;
+  height: min(62vh, 540px);
+  min-height: 340px;
+  perspective: 320px;
+  overflow: hidden;
+  touch-action: pan-y;
+  outline: none;
+}
+.fm-card3d {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: min(80%, 360px);
+  aspect-ratio: 3 / 4;
+  border-radius: 1.75rem;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow:
+    0 8px 32px rgba(150, 104, 183, 0.22),
+    inset 0 1px 1px rgba(255, 255, 255, 0.25);
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s ease,
+    filter 0.55s ease;
+  will-change: transform, opacity, filter;
+  transform-style: preserve-3d;
+}
+
+/* ── Floating upload folder (glass upload card) ────────────── */
+@keyframes fm-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+.fm-float {
+  animation: fm-float 3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fm-marquee-inner,
+  .fm-float {
+    animation: none;
+  }
+  .fm-card3d {
+    transition: none;
+  }
+}
