@@ -113,7 +113,7 @@ export default function KelurahanPage() {
     <div className="space-y-6 pb-8">
       <header className="kelurahan-hero">
         <div className="relative z-10 max-w-2xl space-y-3">
-          <p className="text-xs font-black uppercase tracking-[.22em] text-fam-ink/70">Ruang warga · Tambora, Jakarta Barat</p>
+          <p className="text-xs font-black uppercase tracking-[.22em] opacity-70">Ruang warga · Tambora, Jakarta Barat</p>
           <h1 className="text-3xl font-black leading-tight sm:text-5xl">Kenali Kelurahan<br />Duri Selatan</h1>
           <p className="max-w-xl text-sm font-semibold leading-relaxed sm:text-base">
             Hal-hal kecil yang menghubungkan keluarga dan lingkungan. Profil, layanan, informasi publik dan kegiatan wilayah dalam satu tempat.

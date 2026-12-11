@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
-  darkMode: "class",
+  darkMode: ["variant", "&:where(.dark, .dark *, .cowok, .cowok *)"],
   content: [
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -11,14 +11,14 @@ const config: Config = {
     extend: {
       colors: {
         fam: {
-          pink: "#F6A9C7",
-          softpink: "#FFE0EC",
-          lavender: "#DCCBFF",
-          purple: "#B69AE8",
-          peach: "#FFC6A8",
-          cream: "#FFF8F2",
-          ink: "#493A4A",
-          dark: "#302635",
+          pink: "var(--pink)",
+          softpink: "var(--soft-pink)",
+          lavender: "var(--lavender)",
+          purple: "var(--purple)",
+          peach: "var(--peach)",
+          cream: "var(--cream)",
+          ink: "var(--ink)",
+          dark: "var(--dark)",
         },
         background: "var(--background)",
         foreground: "var(--foreground)",

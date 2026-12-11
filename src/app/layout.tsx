@@ -35,6 +35,13 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem("famora.mode")==="cowok")document.documentElement.classList.add("cowok")}catch(e){}`,
+          }}
+        />
+      </head>
       <body className={nunito.variable}>
         <Providers>{children}</Providers>
       </body>

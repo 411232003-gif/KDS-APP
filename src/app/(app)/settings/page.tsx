@@ -27,6 +27,7 @@ import type { Invitation } from "@/lib/types";
 import { AlertTriangle, Bell, Copy, KeyRound, Link2, LogOut, Monitor, Moon, Plug, Sun, Trash2, UserX } from "lucide-react";
 import { MembersCard } from "@/features/family/members-card";
 import { renameFamily } from "@/features/family/family-service-addons";
+import { ModeSwitch } from "@/features/theme/mode-switch";
 
 export default function SettingsPage() {
   const fb = getFirebase();
@@ -127,6 +128,11 @@ export default function SettingsPage() {
             </button>
           ))}
         </div>
+      </Card>
+
+      <Card>
+        <CardTitle className="mb-3 flex items-center gap-2"><img src="/cats/cat-bow.png" alt="" className="h-6 w-6 object-contain" /> {t("settings.mode")}</CardTitle>
+        <ModeSwitch />
       </Card>
 
       <Card>

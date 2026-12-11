@@ -36,6 +36,121 @@
   --primary-foreground: #302635;
 }
 
+/* ── Mode Cowok: hitam pekat + gradien ungu→biru + aksen emas ────────── */
+.cowok,
+.cowok.dark {
+  --pink: #8b7cf6;
+  --soft-pink: #241d42;
+  --lavender: #9db4ff;
+  --purple: #5b8cff;
+  --peach: #f0c75e;
+  --cream: #0d0b16;
+  --ink: #221c3d;
+  --dark: #1a1430;
+
+  --background: #0d0b16;
+  --foreground: #ece8f7;
+  --card: #17122b;
+  --card-foreground: #ece8f7;
+  --muted: #221b3d;
+  --muted-foreground: #a8a0d4;
+  --border: #342a5a;
+  --primary: #8b7cf6;
+  --primary-foreground: #ffffff;
+}
+.cowok .app-bg {
+  background:
+    radial-gradient(60% 50% at 15% 0%, rgba(139, 124, 246, 0.22), transparent 70%),
+    radial-gradient(50% 40% at 90% 10%, rgba(91, 140, 255, 0.18), transparent 70%),
+    radial-gradient(45% 45% at 80% 90%, rgba(240, 199, 94, 0.09), transparent 70%),
+    var(--background);
+}
+.cowok .card-3d {
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.06), 0 5px 0 rgba(16, 10, 40, 0.65), 0 20px 40px -20px rgba(91, 140, 255, 0.35);
+}
+.cowok .btn-puffy {
+  box-shadow: 0 5px 0 rgba(43, 29, 110, 0.6), 0 14px 26px -12px rgba(240, 199, 94, 0.45);
+}
+.cowok .glass {
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+}
+
+/* Login bubble — cowok: angkasa ungu gelap + bola emas */
+.cowok .bubble-stage {
+  background:
+    radial-gradient(circle at 78% 38%, rgba(91, 140, 255, 0.5) 0%, rgba(45, 34, 110, 0.85) 26%, transparent 50%),
+    radial-gradient(circle at 22% 22%, rgba(139, 124, 246, 0.5) 0%, rgba(24, 16, 60, 0.85) 32%, transparent 52%),
+    linear-gradient(135deg, #0a0718 0%, #1a1440 48%, #05040d 100%);
+}
+.cowok .bubble-ball {
+  background: radial-gradient(circle at 32% 28%, rgba(255, 235, 170, 0.95), rgba(240, 199, 94, 0.55) 42%, rgba(120, 90, 20, 0.28) 72%, transparent 78%);
+  box-shadow: inset -8px -10px 18px rgba(90, 60, 10, 0.4), 0 0 24px rgba(240, 199, 94, 0.35);
+}
+.cowok .glass-circle {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -14px 30px rgba(40, 28, 90, 0.45),
+    0 30px 80px rgba(5, 4, 20, 0.8);
+}
+
+/* Dock & panel — cowok */
+.cowok .mobile-dock-bar {
+  border-color: color-mix(in srgb, var(--pink) 45%, transparent);
+  background: linear-gradient(150deg, color-mix(in srgb, var(--card) 88%, var(--pink)), var(--card));
+  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.12), 0 8px 0 rgba(18, 12, 46, 0.7), 0 20px 34px rgba(0, 0, 0, 0.5);
+}
+.cowok .mobile-dock-plus {
+  background: radial-gradient(circle at 35% 23%, #c4bcff, #8b7cf6 40%, #4a3bb8 85%);
+  box-shadow: inset 0 3px 4px rgba(255, 255, 255, 0.5), inset 0 -7px 8px rgba(30, 20, 90, 0.55), 0 6px 0 #241b66, 0 0 26px rgba(240, 199, 94, 0.35);
+}
+.cowok .mobile-dock-link.is-current { color: #c9b8ff; }
+.cowok .mobile-feature-panel {
+  border-color: color-mix(in srgb, var(--pink) 40%, transparent);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.1), 0 8px 0 rgba(18, 12, 46, 0.7), 0 30px 50px rgba(0, 0, 0, 0.55);
+}
+.cowok .mobile-feature-icon {
+  background: radial-gradient(circle at 32% 20%, #b7adff, #7a63ee 50%, #4a3bb8);
+  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.35), 0 4px 0 rgba(36, 27, 102, 0.6), 0 8px 14px rgba(91, 140, 255, 0.4);
+}
+.cowok .mobile-feature-item.is-current .mobile-feature-icon { outline-color: #f0c75e; }
+
+/* Kalender — cowok */
+.cowok .calendar-shell {
+  background: linear-gradient(155deg, color-mix(in srgb, var(--card) 82%, var(--soft-pink)), var(--card) 72%);
+  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.08), 0 6px 0 rgba(18, 12, 46, 0.65), 0 25px 40px rgba(0, 0, 0, 0.4);
+}
+.cowok .calendar-tabs button.active {
+  color: #fff;
+  background: linear-gradient(145deg, #8b7cf6, #5b8cff);
+  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.35), 0 4px 0 rgba(36, 27, 102, 0.7), 0 0 16px rgba(240, 199, 94, 0.35);
+}
+.cowok .calendar-day.today { outline-color: #f0c75e; }
+.cowok .calendar-day.selected {
+  color: #fff;
+  background: radial-gradient(circle at 30% 20%, #a79bff, #7a63ee 70%);
+  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.4), 0 4px 0 rgba(36, 27, 102, 0.8), 0 8px 16px rgba(91, 140, 255, 0.5);
+}
+.cowok .calendar-event-dot { background: #f0c75e; }
+.cowok .calendar-timeline { border-left-color: #8b7cf6; }
+.cowok .calendar-timeline > *::before { background: #f0c75e; border-color: var(--card); }
+
+/* Halaman kelurahan — cowok */
+.cowok .kelurahan-hero {
+  border-color: #4a3bb8;
+  background:
+    radial-gradient(circle at 90% 0%, rgba(157, 180, 255, 0.25) 0%, transparent 35%),
+    radial-gradient(circle at 5% 100%, rgba(139, 124, 246, 0.3) 0%, transparent 47%),
+    linear-gradient(135deg, #241d4a, #1a1440 57%, #12102e);
+  color: #ece8f7;
+  box-shadow: inset 0 3px 2px rgba(255, 255, 255, 0.12), inset 0 -9px 16px rgba(20, 14, 60, 0.6), 0 8px 0 rgba(18, 12, 46, 0.7), 0 26px 40px rgba(0, 0, 0, 0.45);
+}
+.cowok .kelurahan-icon {
+  color: #f0c75e;
+  background: linear-gradient(145deg, #2c2452, #1a1440);
+  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.15), 0 4px 0 rgba(18, 12, 46, 0.8);
+}
+.cowok .kelurahan-link { box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.08), 0 3px 0 rgba(18, 12, 46, 0.6); }
+
 * {
   -webkit-tap-highlight-color: transparent;
 }
@@ -807,4 +922,183 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .bubble-ball { animation: none; }
+}
+
+/* ── Mode switch: Cewek (pink day) ↔ Cowok (night ungu-biru + emas) ── */
+.gs-scene {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.gs-label {
+  position: relative;
+  height: 18px;
+  width: 240px;
+  text-align: center;
+}
+.gs-label span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  font-size: 11px;
+  letter-spacing: 4px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity .55s ease, transform .55s ease;
+}
+.gs-label span.visible { opacity: 1; transform: translateY(0); }
+.gs-switch {
+  position: relative;
+  width: min(100%, 300px);
+  aspect-ratio: 300 / 96;
+  border-radius: 48px;
+  cursor: pointer;
+  padding: 0;
+  border: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.35) inset, 0 10px 30px rgba(0,0,0,.3);
+}
+.gs-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 48px;
+  overflow: hidden;
+  background: linear-gradient(100deg, #ffd9ea 0%, #f6a9c7 55%, #e893bf 100%);
+  transition: background 1.1s ease;
+}
+.gs-switch.cowok .gs-track {
+  background: linear-gradient(100deg, #0d0b1e 0%, #1a1548 55%, #2c2f60 100%);
+}
+.gs-track::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,0) 40%);
+  pointer-events: none;
+  z-index: 5;
+}
+.gs-stars {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1s ease;
+  z-index: 1;
+}
+.gs-switch.cowok .gs-stars { opacity: 1; }
+.gs-stars span {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #fff;
+  animation: gs-twinkle 3s ease-in-out infinite;
+}
+@keyframes gs-twinkle {
+  0%, 100% { opacity: .15; }
+  50% { opacity: .9; }
+}
+.gs-sun {
+  position: absolute;
+  right: 10%;
+  top: 50%;
+  width: 13%;
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #ffd6ea 55%, #f08ec0 100%);
+  box-shadow: 0 0 14px 4px rgba(255, 200, 226, .85);
+  opacity: 1;
+  transition: opacity .8s ease;
+  z-index: 2;
+}
+.gs-switch.cowok .gs-sun { opacity: 0; }
+.gs-moon {
+  position: absolute;
+  left: 10%;
+  top: 50%;
+  width: 15%;
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe9ad, #f0c75e 60%, #c9962e 100%);
+  box-shadow: 0 0 16px 5px rgba(240, 199, 94, .55);
+  opacity: .3;
+  transition: opacity .6s ease;
+  z-index: 2;
+}
+.gs-moon::before,
+.gs-moon::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(160, 115, 30, .35);
+}
+.gs-moon::before { width: 30%; height: 30%; left: 18%; top: 50%; }
+.gs-moon::after { width: 18%; height: 18%; left: 58%; top: 24%; }
+.gs-switch.cowok .gs-moon { opacity: 1; }
+.gs-clouds {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4%;
+  height: 48%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+}
+.gs-cloud-track {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-wrap: nowrap;
+  animation: gs-cloudMove 16s linear infinite;
+}
+.gs-cloud-track img {
+  flex: 0 0 50%;
+  width: 55%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  object-position: center bottom;
+  transform: scale(1.12);
+  margin-left: -2.5%;
+  margin-right: -2.5%;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.gs-switch.cowok .gs-cloud-track img { opacity: .25; }
+@keyframes gs-cloudMove {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.gs-knob {
+  position: absolute;
+  top: 8%;
+  left: 2.5%;
+  width: 27%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #ffffff, #ffe9f4 55%, #ffd0e6 100%);
+  box-shadow: 0 0 20px 6px rgba(255,255,255,.15), 0 0 26px 10px rgba(246,169,199,.55);
+  transition: left .65s cubic-bezier(.65,-.1,.25,1.15), box-shadow 1.1s ease, background 1.1s ease;
+  z-index: 6;
+}
+.gs-switch.cowok .gs-knob {
+  background: radial-gradient(circle at 32% 30%, #fff8e3, #f0c75e 55%, #d9a63b 100%);
+  box-shadow: 0 0 18px 6px rgba(240,199,94,.85), 0 0 50px 16px rgba(91,140,255,.5);
+}
+.gs-switch.on .gs-knob { left: 70.5%; }
+@media (prefers-reduced-motion: reduce) {
+  .gs-cloud-track, .gs-stars span { animation: none; }
 }

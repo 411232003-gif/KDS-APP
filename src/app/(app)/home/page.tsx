@@ -69,7 +69,7 @@ export default function HomePage() {
         </h1>
         <p className="mt-1 text-sm font-semibold opacity-90">{t("home.subtitle")}</p>
         <div className="mt-5 flex flex-wrap gap-2">
-          <Link href="/albums" className="flex items-center gap-1.5 rounded-full bg-white/90 px-4 py-2 text-xs font-extrabold text-fam-ink shadow-puffy-sm transition hover:bg-white">
+          <Link href="/albums" className="flex items-center gap-1.5 rounded-full bg-white/90 px-4 py-2 text-xs font-extrabold text-fam-ink shadow-puffy-sm transition hover:bg-white dark:bg-muted dark:text-card-foreground dark:hover:bg-muted">
             <Upload className="h-3.5 w-3.5" /> {t("home.quickUpload")}
           </Link>
           <Link href="/albums?new=1" className="flex items-center gap-1.5 rounded-full bg-white/25 px-4 py-2 text-xs font-extrabold backdrop-blur transition hover:bg-white/35">

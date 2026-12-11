@@ -113,7 +113,7 @@ function AlbumsInner() {
                   ) : (
                     <div className="flex h-full items-center justify-center"><img src="/cats/cat-orange.png" alt="" className="h-14 w-14 object-contain opacity-70" /></div>
                   )}
-                  <span className="absolute bottom-2 right-2 rounded-full bg-white/85 px-2.5 py-1 text-[11px] font-extrabold text-fam-ink shadow">
+                  <span className="absolute bottom-2 right-2 rounded-full bg-white/85 px-2.5 py-1 text-[11px] font-extrabold text-fam-ink shadow dark:bg-muted dark:text-card-foreground">
                     {t("albums.photoCount", { count: a.photoCount })}
                   </span>
                 </div>
