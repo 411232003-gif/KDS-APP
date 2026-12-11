@@ -95,7 +95,7 @@ export default function ChatPage() {
         <div className="space-y-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-16" />)}</div>
       ) : filtered.length === 0 ? (
         <Card>
-          <EmptyState emoji="💌" title={t("chat.empty")} action={<Button onClick={() => setNewChatOpen(true)}>{t("chat.newChat")}</Button>} />
+          <EmptyState emoji={<img src="/cats/cat-heart.png" alt="" className="h-12 w-12 object-contain" />} title={t("chat.empty")} action={<Button onClick={() => setNewChatOpen(true)}>{t("chat.newChat")}</Button>} />
         </Card>
       ) : (
         <div className="space-y-1.5">

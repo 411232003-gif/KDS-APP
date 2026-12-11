@@ -60,7 +60,7 @@ export default function NotificationsPage() {
       {loading ? (
         <div className="space-y-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-16" />)}</div>
       ) : items.length === 0 ? (
-        <Card><EmptyState emoji="🔔" title={t("notifications.empty")} /></Card>
+        <Card><EmptyState emoji={<img src="/cats/cat-paw.png" alt="" className="h-12 w-12 object-contain" />} title={t("notifications.empty")} /></Card>
       ) : (
         <div className="space-y-2">
           {items.map((n) => {

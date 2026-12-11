@@ -122,7 +122,7 @@ function EditorInner() {
         ctx.fillStyle = "rgba(73,58,74,0.45)";
         ctx.font = `700 ${W * 0.035}px Nunito, sans-serif`;
         ctx.textAlign = "center";
-        ctx.fillText("📷 " + t("editor.upload"), W / 2, W / 2);
+        ctx.fillText(t("editor.upload"), W / 2, W / 2);
         ctx.restore();
       }
       // stickers + text (above photo, below frame)
@@ -245,12 +245,12 @@ function EditorInner() {
   };
 
   const TABS = [
-    { id: "frame" as const, label: t("editor.frame"), icon: "🖼️" },
-    { id: "adjust" as const, label: t("editor.adjust"), icon: "🎚️" },
-    { id: "filters" as const, label: t("editor.filters"), icon: "✨" },
+    { id: "frame" as const, label: t("editor.frame"), icon: "/cats/cat-orange.png" },
+    { id: "adjust" as const, label: t("editor.adjust"), icon: "/cats/cat-gray.png" },
+    { id: "filters" as const, label: t("editor.filters"), icon: "/cats/cat-eye.png" },
     { id: "text" as const, label: t("editor.text"), icon: "T" },
-    { id: "stickers" as const, label: t("editor.stickers"), icon: "😊" },
-    { id: "bg" as const, label: t("editor.background"), icon: "🎨" },
+    { id: "stickers" as const, label: t("editor.stickers"), icon: "/cats/cat-paw.png" },
+    { id: "bg" as const, label: t("editor.background"), icon: "/cats/cat-bow.png" },
   ];
 
   const cats = [...new Set(FRAMES.map((f) => f.category))];
@@ -294,7 +294,7 @@ function EditorInner() {
                   tab === tb.id ? "bg-gradient-to-r from-fam-pink to-fam-purple text-white shadow-puffy-sm" : "bg-muted text-muted-foreground"
                 )}
               >
-                {tb.icon} {tb.label}
+                {tb.icon.startsWith("/") ? <img src={tb.icon} alt="" className="mr-1 inline h-4 w-4 object-contain" /> : <span className="mr-1">{tb.icon}</span>}{tb.label}
               </button>
             ))}
           </div>

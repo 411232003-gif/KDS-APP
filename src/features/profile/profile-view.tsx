@@ -19,7 +19,7 @@ import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/components/ui/toast";
 import { formatDate } from "@/lib/utils/format";
 import { MOODS, type Mood, type UserProfile } from "@/lib/types";
-import { CalendarHeart, Heart, Pencil } from "lucide-react";
+import { CalendarHeart, Camera, Heart, Pencil } from "lucide-react";
 import Link from "next/link";
 
 export function ProfileView({ uid }: { uid: string }) {
@@ -99,8 +99,8 @@ export function ProfileView({ uid }: { uid: string }) {
             />
             {isMe && (
               <div className="flex gap-2">
-                <Button variant="soft" size="sm" onClick={() => fileRef.current?.click()}>
-                  📷
+                <Button variant="soft" size="sm" onClick={() => fileRef.current?.click()} aria-label="Ganti foto">
+                  <Camera className="h-4 w-4" />
                 </Button>
                 <Button variant="soft" size="sm" onClick={openEdit}>
                   <Pencil className="h-3.5 w-3.5" /> {t("profile.edit")}
@@ -141,12 +141,12 @@ export function ProfileView({ uid }: { uid: string }) {
 
       <div className="grid grid-cols-3 gap-3">
         {[
-          [t("profile.photos"), myPhotos.length, "📸"],
-          [t("profile.favorites"), favorites.length, "❤️"],
-          ["Mood", mood?.emoji ?? "—", "🎭"],
-        ].map(([label, val, emoji]) => (
+          [t("profile.photos"), myPhotos.length, "/cats/cat-eye.png"],
+          [t("profile.favorites"), favorites.length, "/cats/cat-heart.png"],
+          ["Mood", mood?.emoji ?? "—", "/cats/cat-bow.png"],
+        ].map(([label, val, icon]) => (
           <Card key={label as string} className="p-4 text-center">
-            <p className="text-2xl">{emoji}</p>
+            <img src={icon as string} alt="" className="mx-auto h-9 w-9 object-contain" />
             <p className="mt-1 text-xl font-black">{val as number}</p>
             <p className="text-[11px] font-bold text-muted-foreground">{label as string}</p>
           </Card>
@@ -158,7 +158,7 @@ export function ProfileView({ uid }: { uid: string }) {
           <Heart className="h-4 w-4 text-fam-pink" /> {t("profile.favorites")}
         </CardTitle>
         {favorites.length === 0 ? (
-          <EmptyState emoji="🐱" title="—" />
+          <EmptyState emoji={<img src="/cats/cat-gray.png" alt="" className="h-12 w-12 object-contain" />} title="—" />
         ) : (
           <div className="grid grid-cols-3 gap-2">
             {favorites.slice(0, 9).map((p) => (

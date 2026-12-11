@@ -2,13 +2,13 @@ import { cn } from "@/lib/utils/cn";
 import React from "react";
 
 export function EmptyState({
-  emoji = "🌸",
+  emoji = <img src="/cats/cat-bow.png" alt="" className="h-12 w-12 object-contain" />,
   title,
   hint,
   action,
   className,
 }: {
-  emoji?: string;
+  emoji?: React.ReactNode;
   title: string;
   hint?: string;
   action?: React.ReactNode;

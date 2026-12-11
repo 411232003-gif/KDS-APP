@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import {
-  collection, doc, onSnapshot, query, type Unsubscribe,
+  collection, doc, documentId, getDocs, onSnapshot, query, where, type Unsubscribe,
 } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase/client";
 import { paths } from "@/lib/services/paths";
@@ -81,8 +81,32 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     const q = query(collection(fb.db, paths.members(activeFamilyId)));
-    return onSnapshot(q, (snap) => {
-      setMembers(snap.docs.map((d) => ({ uid: d.id, ...d.data() }) as FamilyMember));
+    return onSnapshot(q, async (snap) => {
+      const base = snap.docs.map((d) => ({ uid: d.id, ...d.data() }) as FamilyMember);
+      // Member docs snapshot name/photo at join time — overlay fresh user docs
+      // so avatars update when members change their profile photo.
+      const ids = base.map((m) => m.uid);
+      const chunks: string[][] = [];
+      for (let i = 0; i < ids.length; i += 10) chunks.push(ids.slice(i, i + 10));
+      try {
+        const snaps = await Promise.all(
+          chunks.map((c) =>
+            getDocs(query(collection(fb.db, "users"), where(documentId(), "in", c)))
+          )
+        );
+        const fresh = new Map<string, { displayName?: string; photoURL?: string | null }>();
+        snaps.forEach((s) => s.forEach((d) => fresh.set(d.id, d.data())));
+        setMembers(
+          base.map((m) => {
+            const u = fresh.get(m.uid);
+            return u
+              ? { ...m, displayName: u.displayName ?? m.displayName, photoURL: u.photoURL ?? m.photoURL }
+              : m;
+          })
+        );
+      } catch {
+        setMembers(base);
+      }
     });
   }, [fb, activeFamilyId]);
 

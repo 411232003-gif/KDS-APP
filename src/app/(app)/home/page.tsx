@@ -124,7 +124,7 @@ export default function HomePage() {
                 {[0, 1, 2].map((i) => <Skeleton key={i} className="aspect-square" />)}
               </div>
             ) : photos.length === 0 ? (
-              <EmptyState emoji="📸" title={t("home.empty.photos")} />
+              <EmptyState emoji={<img src="/cats/cat-eye.png" alt="" className="h-12 w-12 object-contain" />} title={t("home.empty.photos")} />
             ) : (
               <PhotoMarquee photos={photos} />
             )}
@@ -139,7 +139,7 @@ export default function HomePage() {
               </Link>
             </div>
             {conversations.length === 0 ? (
-              <EmptyState emoji="💌" title={t("home.empty.messages")} />
+              <EmptyState emoji={<img src="/cats/cat-heart.png" alt="" className="h-12 w-12 object-contain" />} title={t("home.empty.messages")} />
             ) : (
               <div className="space-y-2">
                 {conversations.slice(0, 4).map((c) => (
@@ -149,7 +149,7 @@ export default function HomePage() {
                     className="flex items-center gap-3 rounded-2xl p-2 transition hover:bg-muted"
                   >
                     <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-fam-softpink text-lg dark:bg-fam-muted">
-                      {c.type === "group" ? "👨‍👩‍👧" : "💬"}
+                      <img src={c.type === "group" ? "/cats/cat-heart.png" : "/cats/cat-gray.png"} alt="" className="h-6 w-6 object-contain" />
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-extrabold">{c.name ?? "Chat"}</p>
@@ -171,7 +171,7 @@ export default function HomePage() {
         <div className="space-y-6">
           <Card>
             <CardTitle className="mb-3 flex items-center gap-2">
-              🎂 {t("home.birthdays")}
+              <img src="/cats/cat-bow.png" alt="" className="h-5 w-5 object-contain" /> {t("home.birthdays")}
             </CardTitle>
             {birthdays.length === 0 ? (
               <p className="text-sm text-muted-foreground">—</p>
@@ -217,7 +217,7 @@ export default function HomePage() {
           </Card>
 
           <Card className="overflow-hidden bg-gradient-to-br from-fam-softpink to-fam-lavender p-5 dark:from-fam-muted dark:to-fam-muted">
-            <p className="text-sm font-extrabold">💡 {t("activities.title")}</p>
+            <p className="text-sm font-extrabold"><span className="flex items-center gap-1.5"><img src="/cats/cat-orange.png" alt="" className="h-5 w-5 object-contain" /> {t("activities.title")}</span></p>
             <p className="mt-1 text-xs text-muted-foreground">{t("app.tagline")}</p>
             <Link href="/activities" className="btn-puffy mt-3 px-5 py-2 text-xs">
               <MessageCircleHeart className="h-3.5 w-3.5" /> {t("nav.games")}

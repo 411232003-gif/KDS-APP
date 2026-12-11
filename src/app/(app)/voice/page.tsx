@@ -95,7 +95,7 @@ function VoiceInner() {
         <div className="grid gap-4 md:grid-cols-2">{[0, 1].map((i) => <Skeleton key={i} className="h-32" />)}</div>
       ) : rooms.length === 0 ? (
         <Card>
-          <EmptyState emoji="🎧" title={t("voice.empty")} action={<Button onClick={() => setOpen(true)}>{t("voice.new")}</Button>} />
+          <EmptyState emoji={<img src="/cats/cat-bow.png" alt="" className="h-12 w-12 object-contain" />} title={t("voice.empty")} action={<Button onClick={() => setOpen(true)}>{t("voice.new")}</Button>} />
         </Card>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">

@@ -24,7 +24,7 @@ import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/components/ui/toast";
 import { useEffect } from "react";
 import type { Invitation } from "@/lib/types";
-import { Copy, KeyRound, Link2, LogOut, Moon, Sun, Trash2, UserX } from "lucide-react";
+import { Copy, KeyRound, Link2, LogOut, Monitor, Moon, Sun, Trash2, UserX } from "lucide-react";
 import { MembersCard } from "@/features/family/members-card";
 import { renameFamily } from "@/features/family/family-service-addons";
 
@@ -122,7 +122,7 @@ export default function SettingsPage() {
                 theme === th ? "bg-gradient-to-r from-fam-pink to-fam-purple text-white shadow-puffy-sm" : "bg-muted"
               }`}
             >
-              {th === "light" ? <Sun className="mr-1 inline h-4 w-4" /> : th === "dark" ? <Moon className="mr-1 inline h-4 w-4" /> : "💻 "}
+              {th === "light" ? <Sun className="mr-1 inline h-4 w-4" /> : th === "dark" ? <Moon className="mr-1 inline h-4 w-4" /> : <Monitor className="mr-1 inline h-4 w-4" />}
               {t(`settings.theme.${th}` as never)}
             </button>
           ))}
@@ -130,7 +130,7 @@ export default function SettingsPage() {
       </Card>
 
       <Card>
-        <CardTitle className="mb-3">🌐 {t("settings.language")}</CardTitle>
+        <CardTitle className="mb-3 flex items-center gap-2"><img src="/cats/cat-eye.png" alt="" className="h-6 w-6 object-contain" /> {t("settings.language")}</CardTitle>
         <div className="flex gap-2">
           {(["id", "en"] as const).map((l) => (
             <button
@@ -147,7 +147,7 @@ export default function SettingsPage() {
       </Card>
 
       <Card>
-        <CardTitle className="mb-3">🏠 {t("settings.family")}</CardTitle>
+        <CardTitle className="mb-3 flex items-center gap-2"><img src="/cats/cat-heart.png" alt="" className="h-6 w-6 object-contain" /> {t("settings.family")}</CardTitle>
         {(myRole === "owner" || myRole === "admin") && family && (
           <FamilyRename />
         )}
@@ -284,6 +284,7 @@ function FamilyRename() {
       <Button
         variant="soft"
         size="sm"
+        className="shrink-0 whitespace-nowrap"
         onClick={async () => {
           if (family && name.trim()) {
             await renameFamily(family.id, name.trim(), emoji);

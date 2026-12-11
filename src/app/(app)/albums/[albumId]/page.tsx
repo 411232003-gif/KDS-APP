@@ -161,7 +161,7 @@ export default function AlbumDetailPage() {
       ) : photos.length === 0 ? (
         <Card>
           <EmptyState
-            emoji="🌷"
+            emoji={<img src="/cats/cat-gray.png" alt="" className="h-12 w-12 object-contain" />}
             title={t("photos.empty")}
             action={
               <Button onClick={() => fileRef.current?.click()}>

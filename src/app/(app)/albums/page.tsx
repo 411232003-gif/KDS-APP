@@ -89,7 +89,7 @@ function AlbumsInner() {
       ) : albums.length === 0 ? (
         <Card>
           <EmptyState
-            emoji="🖼️"
+            emoji={<img src="/cats/cat-orange.png" alt="" className="h-12 w-12 object-contain" />}
             title={t("albums.empty")}
             action={
               <Button onClick={() => setModalOpen(true)}>

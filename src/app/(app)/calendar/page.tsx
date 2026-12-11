@@ -187,7 +187,7 @@ export default function CalendarPage() {
       {loading ? (
         <div className="space-y-3">{[0, 1].map((i) => <Skeleton key={i} className="h-28" />)}</div>
       ) : shownEvents.length === 0 ? (
-        <Card><EmptyState emoji="🗓️" title={t("calendar.empty")} action={<Button onClick={openNew}>{t("calendar.newEvent")}</Button>} /></Card>
+        <Card><EmptyState emoji={<img src="/cats/cat-orange.png" alt="" className="h-12 w-12 object-contain" />} title={t("calendar.empty")} action={<Button onClick={openNew}>{t("calendar.newEvent")}</Button>} /></Card>
       ) : (
         <div className="calendar-timeline space-y-3">
           {shownEvents.map((e) => {

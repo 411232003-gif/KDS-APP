@@ -6,7 +6,7 @@ import { ChevronDown, Users } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
-export function FamilySwitcher() {
+export function FamilySwitcher({ iconOnly = false }: { iconOnly?: boolean }) {
   const { families, family, setActiveFamilyId } = useFamily();
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
@@ -25,11 +25,20 @@ export function FamilySwitcher() {
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex max-w-[150px] items-center gap-1 rounded-full bg-muted px-2 py-2 text-xs font-extrabold shadow-puffy-sm transition hover:brightness-105 sm:max-w-none sm:gap-2 sm:px-4 sm:text-sm"
+        aria-label={family.name}
+        className={
+          iconOnly
+            ? "flex h-10 w-10 items-center justify-center rounded-2xl bg-muted text-lg shadow-puffy-sm transition hover:brightness-105"
+            : "flex max-w-[150px] items-center gap-1 rounded-full bg-muted px-2 py-2 text-xs font-extrabold shadow-puffy-sm transition hover:brightness-105 sm:max-w-none sm:gap-2 sm:px-4 sm:text-sm"
+        }
       >
         <span>{family.emoji || "🏠"}</span>
-        <span className="min-w-0 max-w-[80px] truncate sm:max-w-[120px]">{family.name}</span>
-        <ChevronDown className="h-4 w-4" />
+        {!iconOnly && (
+          <>
+            <span className="min-w-0 max-w-[80px] truncate sm:max-w-[120px]">{family.name}</span>
+            <ChevronDown className="h-4 w-4" />
+          </>
+        )}
       </button>
       <AnimatePresence>
         {open && (
