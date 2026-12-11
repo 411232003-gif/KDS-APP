@@ -20,7 +20,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <img
           src="/icons/icon-192.png"
           alt="Famora"
-          className="h-20 w-20 animate-float rounded-[1.75rem] shadow-puffy"
+          className="h-16 w-16 animate-float rounded-[1.5rem] shadow-puffy md:h-20 md:w-20 md:rounded-[1.75rem]"
         />
         <span className="text-2xl font-black text-white drop-shadow-md">Famora</span>
         <span className="text-center text-xs font-bold text-white/70">{t("app.tagline")}</span>

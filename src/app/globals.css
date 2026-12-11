@@ -350,7 +350,7 @@ body {
 .bubble-glass {
   position: relative;
   z-index: 5;
-  width: min(96vw, 540px);
+  width: min(98vw, 640px);
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   display: flex;
@@ -402,44 +402,44 @@ body {
 .bubble-form {
   position: relative;
   z-index: 10;
-  width: min(250px, 62vw);
+  width: min(230px, 56vw);
   display: flex;
   flex-direction: column;
 }
 .bubble-title {
   color: #fff;
-  font-size: clamp(22px, 5.5vw, 34px);
+  font-size: clamp(18px, 4.5vw, 28px);
   text-align: center;
   font-weight: 800;
-  margin-bottom: clamp(8px, 2vw, 16px);
+  margin-bottom: clamp(6px, 1.5vw, 12px);
   letter-spacing: -1px;
   text-shadow: 0 4px 18px rgba(0, 0, 0, 0.3), 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 
 .bubble-field {
   position: relative;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 .bubble-field svg {
   position: absolute;
-  left: 15px;
+  left: 14px;
   top: 50%;
   transform: translateY(-50%);
   color: #f3d5e4;
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   z-index: 2;
 }
 /* Input kapsul 3D — terlihat "cekung" ke dalam lingkaran kaca */
 .bubble-field input {
   width: 100%;
-  height: 42px;
-  padding: 0 36px 0 40px;
+  height: 38px;
+  padding: 0 30px 0 38px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 999px;
   outline: none;
   color: #fff;
-  font-size: 14px;
+  font-size: 13px;
   font-family: inherit;
   background: rgba(255, 255, 255, 0.15);
   box-shadow:
@@ -462,7 +462,7 @@ body {
 
 .bubble-link {
   color: rgba(255, 255, 255, 0.88);
-  font-size: 12px;
+  font-size: 11px;
   text-decoration: none;
   transition: 0.3s;
 }
@@ -474,14 +474,14 @@ body {
 /* Tombol kapsul 3D puffy — terangkat, ada "rim" bawah yang menekan saat klik */
 .bubble-btn {
   width: 100%;
-  height: 42px;
+  height: 38px;
   display: block;
   margin: 0 auto;
   border: none;
   outline: none;
   border-radius: 999px;
   cursor: pointer;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 800;
   font-family: inherit;
   color: #fff;
@@ -512,34 +512,34 @@ body {
 
 .bubble-error {
   color: #ffd6dd;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   text-align: center;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
 }
 
 .bubble-recaptcha {
   display: flex;
   justify-content: center;
-  margin-bottom: 12px;
-  transform: scale(0.8);
+  margin-bottom: 8px;
+  transform: scale(0.7);
   transform-origin: center;
 }
 
 @media (max-width: 700px) {
-  .bubble-ball-4 { width: 180px; height: 180px; }
-  .bubble-ball-5 { width: 140px; height: 140px; }
-  .bubble-ball-1 { width: 130px; height: 130px; }
-  .bubble-field { margin-bottom: 8px; }
-  .bubble-field input { height: 38px; font-size: 13px; }
-  .bubble-btn { height: 38px; font-size: 14px; }
-  .bubble-recaptcha { transform: scale(0.62); margin-bottom: 8px; }
-  .bubble-link { font-size: 11px; }
-  .bubble-error { font-size: 11px; margin-bottom: 8px; }
+  .bubble-ball-4 { width: 170px; height: 170px; }
+  .bubble-ball-5 { width: 130px; height: 130px; }
+  .bubble-ball-1 { width: 120px; height: 120px; }
+  .bubble-field { margin-bottom: 7px; }
+  .bubble-field input { height: 34px; font-size: 12px; }
+  .bubble-btn { height: 34px; font-size: 13px; }
+  .bubble-recaptcha { transform: scale(0.55); margin-bottom: 6px; }
+  .bubble-link { font-size: 10.5px; }
+  .bubble-error { font-size: 10.5px; margin-bottom: 6px; }
 }
 @media (max-width: 450px) {
-  .bubble-field input { padding-left: 40px; padding-right: 14px; }
+  .bubble-field input { padding-left: 38px; padding-right: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
