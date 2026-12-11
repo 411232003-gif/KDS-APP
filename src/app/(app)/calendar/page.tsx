@@ -16,8 +16,11 @@ import { EmptyState, Skeleton } from "@/components/ui/empty-state";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/components/ui/toast";
 import { formatDateTime } from "@/lib/utils/format";
-import { MapPin, Pencil, Plus, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, MapPin, Pencil, Plus, Trash2 } from "lucide-react";
 import type { FamilyEvent } from "@/lib/types";
+
+const dayKey = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
 export default function CalendarPage() {
   const fb = getFirebase();
@@ -33,19 +36,36 @@ export default function CalendarPage() {
   const [date, setDate] = useState("");
   const [time, setTime] = useState("18:00");
   const [loc, setLoc] = useState("");
+  const [month, setMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+  const [selected, setSelected] = useState<string | null>(null);
+  const [tab, setTab] = useState<"schedule" | "notes">("schedule");
+  const [noteQuery, setNoteQuery] = useState("");
 
   const loc_ = locale === "id" ? "id-ID" : "en-US";
+  const monthDays = Array.from({ length: 42 }, (_, index) =>
+    new Date(month.getFullYear(), month.getMonth(), index - month.getDay() + 1)
+  );
+  const shownEvents = events.filter((event) =>
+    tab === "notes"
+      ? !!event.description?.trim() &&
+        `${event.title} ${event.description} ${event.location ?? ""}`.toLowerCase().includes(noteQuery.toLowerCase())
+      : !selected || (event.date && dayKey(event.date.toDate()) === selected)
+  );
+  const moveMonth = (offset: number) => {
+    setMonth(new Date(month.getFullYear(), month.getMonth() + offset, 1));
+    setSelected(null);
+  };
 
   const openNew = () => {
     setEditing(null);
-    setTitle(""); setDesc(""); setDate(""); setTime("18:00"); setLoc("");
+    setTitle(""); setDesc(""); setDate(selected ?? dayKey(new Date())); setTime("18:00"); setLoc("");
     setOpen(true);
   };
   const openEdit = (e: FamilyEvent) => {
     setEditing(e);
     setTitle(e.title); setDesc(e.description); setLoc(e.location ?? "");
     const d = e.date?.toDate();
-    setDate(d ? d.toISOString().slice(0, 10) : "");
+    setDate(d ? dayKey(d) : "");
     setTime(d ? d.toTimeString().slice(0, 5) : "18:00");
     setOpen(true);
   };
@@ -93,25 +113,89 @@ export default function CalendarPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-black">{t("calendar.title")}</h1>
         <Button onClick={openNew}>
           <Plus className="h-4 w-4" /> {t("calendar.newEvent")}
         </Button>
       </div>
 
+      <section className="calendar-shell" aria-label={t("calendar.title")}>
+        <div className="calendar-tabs" role="tablist">
+          <button role="tab" aria-selected={tab === "schedule"} className={tab === "schedule" ? "active" : ""} onClick={() => setTab("schedule")}>
+            {locale === "id" ? "Jadwal" : "Schedule"}
+          </button>
+          <button role="tab" aria-selected={tab === "notes"} className={tab === "notes" ? "active" : ""} onClick={() => setTab("notes")}>
+            {locale === "id" ? "Catatan" : "Notes"}
+          </button>
+        </div>
+        {tab === "schedule" ? (
+          <>
+            <div className="calendar-month">
+              <button aria-label="Bulan sebelumnya" onClick={() => moveMonth(-1)}><ChevronLeft className="h-5 w-5" /></button>
+              <h2>{month.toLocaleDateString(loc_, { month: "long", year: "numeric" })}</h2>
+              <button aria-label="Bulan berikutnya" onClick={() => moveMonth(1)}><ChevronRight className="h-5 w-5" /></button>
+            </div>
+            <div className="calendar-grid">
+              {Array.from({ length: 7 }, (_, index) => (
+                <span key={index} className="calendar-weekday">
+                  {new Date(2024, 0, 7 + index).toLocaleDateString(loc_, { weekday: "short" })}
+                </span>
+              ))}
+              {monthDays.map((day) => {
+                const key = dayKey(day);
+                const isToday = key === dayKey(new Date());
+                const hasEvent = events.some((event) => event.date && dayKey(event.date.toDate()) === key);
+                return (
+                  <button
+                    key={key}
+                    aria-label={day.toLocaleDateString(loc_, { dateStyle: "full" })}
+                    aria-pressed={selected === key}
+                    onClick={() => setSelected(selected === key ? null : key)}
+                    className={`calendar-day ${day.getMonth() !== month.getMonth() ? "muted" : ""} ${selected === key ? "selected" : ""} ${isToday ? "today" : ""}`}
+                  >
+                    {day.getDate()}
+                    {hasEvent && <span className="calendar-event-dot" />}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-3 text-center text-xs text-muted-foreground">
+              {locale === "id" ? "Ketuk tanggal untuk melihat acara. Ketuk lagi untuk semua acara." : "Tap a date to see events. Tap again to see all."}
+            </p>
+          </>
+        ) : (
+          <input
+            className="input-soft mt-5"
+            value={noteQuery}
+            onChange={(event) => setNoteQuery(event.target.value)}
+            placeholder={locale === "id" ? "Cari catatan acara..." : "Search event notes..."}
+            aria-label={locale === "id" ? "Cari catatan" : "Search notes"}
+          />
+        )}
+      </section>
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-extrabold">
+          {tab === "notes"
+            ? (locale === "id" ? "Catatan keluarga" : "Family notes")
+            : selected
+              ? new Date(`${selected}T12:00:00`).toLocaleDateString(loc_, { dateStyle: "long" })
+              : (locale === "id" ? "Semua acara keluarga" : "All family events")}
+        </h2>
+        <span className="rounded-full bg-muted px-3 py-1 text-xs font-bold">{shownEvents.length}</span>
+      </div>
       {loading ? (
         <div className="space-y-3">{[0, 1].map((i) => <Skeleton key={i} className="h-28" />)}</div>
-      ) : events.length === 0 ? (
+      ) : shownEvents.length === 0 ? (
         <Card><EmptyState emoji="🗓️" title={t("calendar.empty")} action={<Button onClick={openNew}>{t("calendar.newEvent")}</Button>} /></Card>
       ) : (
-        <div className="space-y-3">
-          {events.map((e) => {
+        <div className="calendar-timeline space-y-3">
+          {shownEvents.map((e) => {
             const going = Object.values(e.rsvp ?? {}).filter((s) => s === "going").length;
             const my = firebaseUser ? e.rsvp?.[firebaseUser.uid] : undefined;
             return (
               <Card key={e.id} className="relative overflow-hidden">
-                <div className="flex items-start gap-4">
+                <div className="flex min-w-0 items-start gap-3 sm:gap-4">
                   <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-3xl bg-gradient-to-br from-fam-pink to-fam-purple text-white shadow-puffy-sm">
                     <span className="text-2xl font-black leading-none">{e.date?.toDate().getDate()}</span>
                     <span className="text-[10px] font-bold uppercase">
@@ -119,14 +203,14 @@ export default function CalendarPage() {
                     </span>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-start justify-between gap-2">
-                      <p className="font-extrabold">{e.title}</p>
-                      <span className="shrink-0 rounded-full bg-fam-softpink px-2.5 py-1 text-[10px] font-extrabold text-fam-ink dark:bg-fam-muted dark:text-fam-pink">
+                    <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
+                      <p className="min-w-0 break-words font-extrabold">{e.title}</p>
+                      <span className="rounded-full bg-fam-softpink px-2.5 py-1 text-[10px] font-extrabold text-fam-ink dark:bg-muted dark:text-fam-pink">
                         {t("calendar.countdown", { days: daysLeft(e) })}
                       </span>
                     </div>
                     <p className="text-xs text-muted-foreground">{e.date && formatDateTime(e.date.toDate(), loc_)}</p>
-                    {e.location && <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="h-3 w-3" />{e.location}</p>}
+                    {e.location && <p className="mt-0.5 flex items-center gap-1 break-words text-xs text-muted-foreground"><MapPin className="h-3 w-3 shrink-0" />{e.location}</p>}
                     {e.description && <p className="mt-1 text-sm">{e.description}</p>}
                     <div className="mt-3 flex flex-wrap items-center gap-1.5">
                       {(["going", "maybe", "declined"] as const).map((s) => (

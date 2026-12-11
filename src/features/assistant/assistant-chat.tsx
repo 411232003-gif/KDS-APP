@@ -20,6 +20,7 @@ const NAV_OK = new Set([
   "/notifications",
   "/profile",
   "/settings",
+  "/kelurahan",
 ]);
 
 const NAV_KEY: Record<string, string> = {
@@ -32,6 +33,7 @@ const NAV_KEY: Record<string, string> = {
   "/notifications": "nav.notifications",
   "/profile": "nav.profile",
   "/settings": "nav.settings",
+  "/kelurahan": "nav.kelurahan",
 };
 
 const NAV_LABEL_FALLBACK: Record<string, string> = { "/editor": "Editor" };

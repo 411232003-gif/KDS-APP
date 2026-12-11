@@ -102,11 +102,11 @@ export default function AlbumDetailPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center gap-3">
-        <Link href="/albums" className="rounded-full bg-muted p-2.5 transition hover:brightness-95">
+      <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
+        <Link href="/albums" className="shrink-0 rounded-full bg-muted p-2.5 transition hover:brightness-95">
           <ArrowLeft className="h-5 w-5" />
         </Link>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-[1_1_calc(100%-4rem)] sm:flex-1">
           <h1 className="truncate text-2xl font-black">{album?.title ?? "…"}</h1>
           {album?.description && <p className="truncate text-sm text-muted-foreground">{album.description}</p>}
         </div>

@@ -49,6 +49,7 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   min-height: 100dvh;
+  overflow-x: clip;
 }
 
 /* Soft pink gradient app backdrop with organic blobs */
@@ -113,10 +114,12 @@ body {
 }
 
 .card-3d {
+  min-width: 0;
+  overflow-wrap: anywhere;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 1.75rem;
-  box-shadow: 0 4px 0 rgba(73, 58, 74, 0.06), 0 20px 40px -20px rgba(182, 154, 232, 0.35);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.8), 0 5px 0 rgba(174, 112, 150, 0.14), 0 20px 40px -20px rgba(182, 154, 232, 0.45);
 }
 
 .input-soft {
@@ -130,6 +133,256 @@ body {
 }
 .input-soft::placeholder {
   color: var(--muted-foreground);
+}
+
+/* Dock inspired by the radial reference: a raised center orb opens a
+   scrollable fan of feature tiles instead of clipping ten radial links. */
+.mobile-dock {
+  position: fixed;
+  z-index: 70;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 0 10px calc(6px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.mobile-dock-bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 84px 1fr;
+  align-items: end;
+  height: 70px;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 5px 14px;
+  border: 1px solid color-mix(in srgb, var(--pink) 60%, white);
+  border-radius: 26px;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--card) 92%, var(--pink)), var(--card));
+  box-shadow: inset 0 2px 1px #fff9, 0 8px 0 #b8699533, 0 20px 34px #493a4a38;
+  pointer-events: auto;
+}
+.mobile-dock-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 55px;
+  min-width: 0;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 900;
+}
+.mobile-dock-link.is-current { color: #ae447d; }
+.mobile-dock-plus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  margin: -19px auto 6px;
+  border-radius: 50%;
+  border: 2px solid #ffffff99;
+  color: white;
+  background: radial-gradient(circle at 35% 23%, #ffdeef, #f075af 40%, #c24788 85%);
+  box-shadow: inset 0 3px 4px #ffffffaa, inset 0 -7px 8px #90285a55, 0 6px 0 #892a61, 0 13px 24px #a9327255;
+  transition: transform 200ms, box-shadow 200ms;
+}
+.mobile-dock-plus:active { transform: translateY(5px); box-shadow: inset 0 3px 6px #7b245044, 0 1px 0 #892a61; }
+.mobile-feature-panel {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: min(100%, 440px);
+  max-height: min(65dvh, 530px);
+  overflow-y: auto;
+  margin: 0 auto 18px;
+  padding: 18px 12px;
+  border: 1px solid color-mix(in srgb, var(--pink) 70%, white);
+  border-radius: 28px;
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--card) 94%, var(--pink));
+  box-shadow: inset 0 2px 0 #ffffffaa, 0 8px 0 #b8699533, 0 30px 50px #493a4a55;
+  pointer-events: auto;
+}
+.mobile-feature-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  animation: dock-in 300ms backwards;
+}
+.mobile-feature-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 49px;
+  height: 49px;
+  border-radius: 18px;
+  color: white;
+  background: radial-gradient(circle at 32% 20%, #ffd7e9, #ed83b8 50%, #bc508e);
+  box-shadow: inset 0 2px 1px #fff8, 0 4px 0 #a5457944, 0 8px 14px #da83b455;
+}
+.mobile-feature-item.is-current .mobile-feature-icon { outline: 2px solid #9b3d73; outline-offset: 3px; }
+@keyframes dock-in {
+  from { opacity: 0; transform: translateY(16px) scale(.9); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Scheduler reference: month grid + day dots + event timeline, in pink clay. */
+.calendar-shell {
+  min-width: 0;
+  padding: clamp(14px, 4vw, 28px);
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--card) 88%, var(--soft-pink)), var(--card) 72%);
+  box-shadow: inset 0 2px 1px #ffffffaa, 0 6px 0 #b8699530, 0 25px 40px #493a4a20;
+}
+.calendar-tabs {
+  display: flex;
+  width: min(100%, 250px);
+  margin: 0 auto 20px;
+  padding: 4px;
+  border-radius: 15px;
+  background: var(--muted);
+  box-shadow: inset 0 2px 5px #493a4a22;
+}
+.calendar-tabs button {
+  flex: 1;
+  padding: 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--muted-foreground);
+}
+.calendar-tabs button.active {
+  color: #54203f;
+  background: linear-gradient(145deg, #ffe0ed, #f5a6c9);
+  box-shadow: inset 0 2px 1px #fff9, 0 4px 0 #c5709c55, 0 8px 14px #e187b048;
+}
+.calendar-month {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 0 16px;
+}
+.calendar-month h2 {
+  min-width: 0;
+  flex: 1;
+  text-align: center;
+  font-size: clamp(14px, 3.5vw, 19px);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+.calendar-month button {
+  display: grid;
+  flex: 0 0 36px;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--muted);
+  box-shadow: inset 0 2px 1px #fff8, 0 3px 0 #c5709c44;
+}
+.calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.calendar-weekday {
+  padding: 6px 0;
+  color: var(--muted-foreground);
+  text-align: center;
+  font-size: 10px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+.calendar-day {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 45px);
+  aspect-ratio: 1;
+  margin: auto;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 800;
+}
+.calendar-day.muted { color: var(--muted-foreground); opacity: .5; }
+.calendar-day.today { outline: 2px solid var(--pink); outline-offset: -2px; }
+.calendar-day.selected {
+  color: #54203f;
+  background: radial-gradient(circle at 30% 20%, #ffe0ed, #f493c0 70%);
+  box-shadow: inset 0 2px 1px #fff9, 0 4px 0 #c5709c88, 0 8px 16px #e187b088;
+}
+.calendar-day:hover:not(.selected) { background: var(--muted); }
+.calendar-event-dot {
+  position: absolute;
+  bottom: 1px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ad367a;
+}
+.calendar-timeline {
+  padding-left: 15px;
+  border-left: 2px solid var(--pink);
+}
+.calendar-timeline > * { position: relative; }
+.calendar-timeline > *::before {
+  content: "";
+  position: absolute;
+  top: 30px;
+  left: -22px;
+  width: 12px;
+  height: 12px;
+  border: 3px solid var(--card);
+  border-radius: 50%;
+  background: var(--pink);
+}
+.kelurahan-hero {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  padding: clamp(24px, 6vw, 54px);
+  border: 1px solid #f2a2c6;
+  border-radius: 38px;
+  background:
+    radial-gradient(circle at 90% 0%, #fff4fa 0%, transparent 35%),
+    radial-gradient(circle at 5% 100%, #ffd5e7 0%, transparent 47%),
+    linear-gradient(135deg, #f7b5d1, #f8d5e7 57%, #edbbd7);
+  color: #54203f;
+  box-shadow: inset 0 3px 2px #ffffffaa, inset 0 -9px 16px #b8518633, 0 8px 0 #b8699555, 0 26px 40px #493a4a30;
+}
+.kelurahan-icon {
+  display: grid;
+  flex: 0 0 42px;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 16px;
+  color: #54203f;
+  background: linear-gradient(145deg, #fff0f7, #ef9ec6);
+  box-shadow: inset 0 2px 1px #fff9, 0 4px 0 #c5709c66;
+}
+.kelurahan-link {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--muted);
+  box-shadow: inset 0 2px 0 #ffffff66, 0 3px 0 #b8699533;
+  font-size: 13px;
+  font-weight: 800;
+  transition: transform 180ms;
+}
+.kelurahan-link:hover { transform: translateY(-2px); }
+.kelurahan-link span { min-width: 0; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) {
+  .mobile-feature-item { animation: none; }
 }
 
 .scrollbar-cute::-webkit-scrollbar {

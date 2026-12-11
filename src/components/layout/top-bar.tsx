@@ -13,15 +13,15 @@ export function TopBar() {
   const { t } = useI18n();
   const mood = MOODS.find((m) => m.id === profile?.mood);
   return (
-    <header className="glass sticky top-0 z-30 flex items-center gap-3 border-b border-border px-4 py-3 pt-safe md:px-8">
-      <Link href="/home" className="flex items-center gap-2 md:hidden">
-        <img src="/icons/icon-192.png" alt="Dursel Official" className="h-9 w-9 rounded-2xl shadow-puffy-sm" />
-        <span className="text-lg font-black">Dursel Official</span>
+    <header className="glass sticky top-0 z-30 flex min-w-0 items-center gap-2 border-b border-border px-3 py-3 pt-safe sm:gap-3 md:px-8">
+      <Link href="/home" className="flex min-w-0 items-center gap-2 md:hidden">
+        <img src="/icons/icon-192.png" alt="Dursel Official" className="h-9 w-9 shrink-0 rounded-2xl shadow-puffy-sm" />
+        <span className="hidden truncate text-sm font-black min-[520px]:inline sm:text-lg">Dursel Official</span>
       </Link>
       <div className="hidden md:block">
         <FamilySwitcher />
       </div>
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-2">
         <div className="md:hidden">
           <FamilySwitcher />
         </div>
