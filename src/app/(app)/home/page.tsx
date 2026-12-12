@@ -12,7 +12,7 @@ import { EmptyState, Skeleton } from "@/components/ui/empty-state";
 import { useI18n } from "@/lib/i18n";
 import { daysUntilBirthday, formatDate, timeAgo } from "@/lib/utils/format";
 import { MOODS } from "@/lib/types";
-import { AudioLines, CalendarDays, Images, MessageCircleHeart, Upload } from "lucide-react";
+import { AudioLines, CalendarDays, MessageCircleHeart } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getFirebase } from "@/lib/firebase/client";
 import { collection, getDocs, onSnapshot, query, where, documentId, limit } from "firebase/firestore";
@@ -23,7 +23,7 @@ export default function HomePage() {
   const { t, locale } = useI18n();
   const loc = locale === "id" ? "id-ID" : "en-US";
   const { photos, loading: photosLoading } = useRecentPhotos(family?.id ?? null, 24);
-  const { conversations } = useConversations(family?.id ?? null, firebaseUser?.uid ?? null);
+  const { conversations } = useConversations(firebaseUser?.uid ?? null);
   const { events } = useEvents(family?.id ?? null);
   const [birthdays, setBirthdays] = useState<{ name: string; days: number }[]>([]);
   const [appUsers, setAppUsers] = useState<{ uid: string; displayName: string; photoURL?: string | null; mood?: string | null }[]>([]);
@@ -44,10 +44,17 @@ export default function HomePage() {
   }, []);
 
   const presence = usePresence(appUsers.map((u) => u.uid));
-  const onlineUsers = [...appUsers].sort((a, b) => {
-    const rank = (uid: string) => (presence[uid] === "online" ? 0 : presence[uid] === "away" ? 1 : 2);
-    return rank(a.uid) - rank(b.uid) || a.displayName.localeCompare(b.displayName);
-  });
+  // Urutan: profil sendiri → online (hijau) → away/baru offline <10 mnt (kuning).
+  // Pengguna offline > 10 menit disembunyikan dari daftar.
+  const onlineUsers = appUsers
+    .filter((u) => u.uid === firebaseUser?.uid || (presence[u.uid] ?? "offline") !== "offline")
+    .sort((a, b) => {
+      if (a.uid === firebaseUser?.uid) return -1;
+      if (b.uid === firebaseUser?.uid) return 1;
+      const rank = (uid: string) =>
+        presence[uid] === "online" ? 0 : presence[uid] === "away" ? 1 : 2;
+      return rank(a.uid) - rank(b.uid) || a.displayName.localeCompare(b.displayName);
+    });
 
   useEffect(() => {
     const fb = getFirebase();
@@ -65,8 +72,9 @@ export default function HomePage() {
         s.forEach((d) => {
           const b = d.data().birthday as string | null;
           if (b) {
-            const [m, day] = b.split("-").map(Number);
-            out.push({ name: d.data().displayName, days: daysUntilBirthday(m, day) });
+            const parts = b.split("-").map(Number);
+            const [m, day] = parts.length === 3 ? [parts[1], parts[2]] : [parts[0], parts[1]];
+            if (m && day) out.push({ name: d.data().displayName, days: daysUntilBirthday(m, day) });
           }
         })
       );
@@ -76,7 +84,14 @@ export default function HomePage() {
   }, [members]);
 
   const hour = new Date().getHours();
-  const greet = hour < 11 ? "Selamat pagi" : hour < 15 ? "Selamat siang" : hour < 19 ? "Selamat sore" : "Selamat malam";
+  const greet =
+    hour >= 5 && hour < 11
+      ? "Selamat pagi"
+      : hour >= 11 && hour < 15
+        ? "Selamat siang"
+        : hour >= 15 && hour < 19
+          ? "Selamat sore"
+          : "Selamat malam";
 
   return (
     <div className="space-y-6">
@@ -90,11 +105,8 @@ export default function HomePage() {
         </h1>
         <p className="mt-1 text-sm font-semibold opacity-90">{t("home.subtitle")}</p>
         <div className="mt-5 flex flex-wrap gap-2">
-          <Link href="/albums" className="flex items-center gap-1.5 rounded-full bg-white/90 px-4 py-2 text-xs font-extrabold text-fam-ink shadow-puffy-sm transition hover:bg-white dark:bg-muted dark:text-card-foreground dark:hover:bg-muted">
-            <Upload className="h-3.5 w-3.5" /> {t("home.quickUpload")}
-          </Link>
-          <Link href="/albums?new=1" className="flex items-center gap-1.5 rounded-full bg-white/25 px-4 py-2 text-xs font-extrabold backdrop-blur transition hover:bg-white/35">
-            <Images className="h-3.5 w-3.5" /> {t("home.newAlbum")}
+          <Link href="/chat" className="flex items-center gap-1.5 rounded-full bg-white/90 px-4 py-2 text-xs font-extrabold text-fam-ink shadow-puffy-sm transition hover:bg-white dark:bg-muted dark:text-card-foreground dark:hover:bg-muted">
+            <MessageCircleHeart className="h-3.5 w-3.5" /> {t("nav.chat")}
           </Link>
           <Link href="/voice?new=1" className="flex items-center gap-1.5 rounded-full bg-white/25 px-4 py-2 text-xs font-extrabold backdrop-blur transition hover:bg-white/35">
             <AudioLines className="h-3.5 w-3.5" /> {t("home.startVoice")}
@@ -110,7 +122,7 @@ export default function HomePage() {
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
               {t("home.online")}
               <span className="ml-auto rounded-full bg-fam-softpink px-2.5 py-0.5 text-[11px] font-extrabold text-fam-purple dark:bg-muted">
-                {appUsers.filter((m) => presence[m.uid] === "online").length}/{appUsers.length}
+                {onlineUsers.length}
               </span>
             </CardTitle>
             <div className="flex flex-wrap gap-3">
@@ -147,10 +159,10 @@ export default function HomePage() {
               <div className="grid grid-cols-3 gap-2">
                 {[0, 1, 2].map((i) => <Skeleton key={i} className="aspect-square" />)}
               </div>
-            ) : photos.length === 0 ? (
+            ) : photos.filter((p) => p.visibility !== "hidden" || p.uploaderId === firebaseUser?.uid).length === 0 ? (
               <EmptyState emoji={<img src="/cats/cat-eye.png" alt="" className="h-12 w-12 object-contain" />} title={t("home.empty.photos")} />
             ) : (
-              <PhotoMarquee photos={photos} />
+              <PhotoMarquee photos={photos.filter((p) => p.visibility !== "hidden" || p.uploaderId === firebaseUser?.uid)} />
             )}
           </Card>
 
@@ -166,7 +178,13 @@ export default function HomePage() {
               <EmptyState emoji={<img src="/cats/cat-heart.png" alt="" className="h-12 w-12 object-contain" />} title={t("home.empty.messages")} />
             ) : (
               <div className="space-y-2">
-                {conversations.slice(0, 4).map((c) => (
+                {conversations.slice(0, 4).map((c) => {
+                  const otherUid = c.type === "direct" ? c.memberIds.find((u) => u !== firebaseUser?.uid) : undefined;
+                  const otherName =
+                    members.find((m) => m.uid === otherUid)?.displayName ??
+                    appUsers.find((u) => u.uid === otherUid)?.displayName;
+                  const label = c.type === "group" ? c.name ?? "Grup" : otherName ?? "Chat";
+                  return (
                   <Link
                     key={c.id}
                     href={c.type === "group" ? `/groups/${c.id}` : `/chat/${c.id}`}
@@ -176,7 +194,7 @@ export default function HomePage() {
                       <img src={c.type === "group" ? "/cats/cat-heart.png" : "/cats/cat-gray.png"} alt="" className="h-6 w-6 object-contain" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-extrabold">{c.name ?? "Chat"}</p>
+                      <p className="truncate text-sm font-extrabold">{label}</p>
                       <p className="truncate text-xs text-muted-foreground">
                         {c.lastMessage ? `${c.lastMessage.senderName}: ${c.lastMessage.text}` : "…"}
                       </p>
@@ -185,7 +203,8 @@ export default function HomePage() {
                       {c.lastMessageAt ? timeAgo(c.lastMessageAt.toDate(), loc) : ""}
                     </span>
                   </Link>
-                ))}
+                  );
+                })}
               </div>
             )}
           </Card>

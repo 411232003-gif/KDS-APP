@@ -23,7 +23,7 @@ import { EmptyState, Skeleton } from "@/components/ui/empty-state";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/components/ui/toast";
 import { validateImageFile } from "@/lib/utils/image";
-import { ArrowLeft, Heart, ImagePlus, Layers, LayoutGrid, MoreVertical, Pencil, Trash2, Wand2 } from "lucide-react";
+import { ArrowLeft, EyeOff, Heart, ImagePlus, Layers, LayoutGrid, MoreVertical, Pencil, Trash2, Wand2 } from "lucide-react";
 import Link from "next/link";
 import type { Album, Photo } from "@/lib/types";
 
@@ -91,6 +91,10 @@ export default function AlbumDetailPage() {
   };
 
   const canManage = myRole === "owner" || myRole === "admin" || album?.createdBy === firebaseUser?.uid;
+  // Foto "hidden" hanya terlihat oleh pengunggahnya.
+  const visiblePhotos = photos.filter(
+    (p) => p.visibility !== "hidden" || p.uploaderId === firebaseUser?.uid
+  );
 
   const doDelete = async () => {
     if (!family || !album) return;
@@ -158,7 +162,7 @@ export default function AlbumDetailPage() {
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {[0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="aspect-square" />)}
         </div>
-      ) : photos.length === 0 ? (
+      ) : visiblePhotos.length === 0 ? (
         <Card>
           <EmptyState
             emoji={<img src="/cats/cat-gray.png" alt="" className="h-12 w-12 object-contain" />}
@@ -191,10 +195,10 @@ export default function AlbumDetailPage() {
             </button>
           </div>
           {view3d ? (
-            <PhotoStack3D photos={photos} onOpen={setViewer} />
+            <PhotoStack3D photos={visiblePhotos} onOpen={setViewer} />
           ) : (
         <div className="columns-2 gap-3 md:columns-3 lg:columns-4 [&>*]:mb-3">
-          {photos.map((p) => (
+          {visiblePhotos.map((p) => (
             <button
               key={p.id}
               onClick={() => setViewer(p)}
@@ -212,6 +216,11 @@ export default function AlbumDetailPage() {
                   <Heart className="h-3.5 w-3.5 fill-fam-pink text-fam-pink" />
                 </span>
               )}
+              {p.visibility === "hidden" && (
+                <span className="absolute left-2 top-2 rounded-full bg-black/60 p-1.5 shadow">
+                  <EyeOff className="h-3.5 w-3.5 text-white" />
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -221,7 +230,7 @@ export default function AlbumDetailPage() {
 
       <PhotoViewer
         photo={viewer}
-        photos={photos}
+        photos={visiblePhotos}
         onNavigate={setViewer}
         onClose={() => setViewer(null)}
         onDelete={async (p) => {

@@ -8,6 +8,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Card, CardTitle } from "@/components/ui/card";
 import { useI18n } from "@/lib/i18n";
 import { usePresence } from "@/lib/hooks/use-presence";
+import Link from "next/link";
 import type { Role } from "@/lib/types";
 
 const ROLES: Role[] = ["owner", "admin", "member"];
@@ -35,12 +36,14 @@ export function MembersCard() {
       <div className="space-y-1.5">
         {members.map((m) => (
           <div key={m.uid} className="flex items-center gap-2.5 rounded-2xl bg-muted px-3 py-2">
-            <Avatar src={m.photoURL} name={m.displayName} size={34} online={presence[m.uid] ?? "offline"} />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold">
-                {m.displayName} {m.uid === firebaseUser?.uid && `(${t("common.you")})`}
-              </p>
-            </div>
+            <Link href={`/profile/${m.uid}`} className="flex min-w-0 flex-1 items-center gap-2.5">
+              <Avatar src={m.photoURL} name={m.displayName} size={34} online={presence[m.uid] ?? "offline"} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-bold">
+                  {m.displayName} {m.uid === firebaseUser?.uid && `(${t("common.you")})`}
+                </p>
+              </div>
+            </Link>
             {isAdmin && m.uid !== firebaseUser?.uid ? (
               <select
                 value={m.role}

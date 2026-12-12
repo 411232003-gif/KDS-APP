@@ -9,7 +9,7 @@ export function randomId(length = 20): string {
 }
 
 /** Human-friendly invitation code, e.g. `FAM-4K9X-2QPL`. */
-export function invitationCode(): string {
+export function invitationCode(prefix = "FAM"): string {
   const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
   const seg = (n: number) => {
     const bytes = new Uint8Array(n);
@@ -18,7 +18,7 @@ export function invitationCode(): string {
     for (let i = 0; i < n; i++) s += alphabet[bytes[i] % alphabet.length];
     return s;
   };
-  return `FAM-${seg(4)}-${seg(4)}`;
+  return `${prefix}-${seg(4)}-${seg(4)}`;
 }
 
 /** Deterministic direct-conversation id for two user ids. */

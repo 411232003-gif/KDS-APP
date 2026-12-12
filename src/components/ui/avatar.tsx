@@ -12,7 +12,7 @@ export function Avatar({
   src?: string | null;
   name: string;
   size?: number;
-  online?: boolean | "online" | "away" | "offline" | null;
+  online?: boolean | "online" | "away" | "recent" | "offline" | null;
   mood?: string | null;
   className?: string;
 }) {
@@ -44,7 +44,7 @@ export function Avatar({
             "absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white dark:border-fam-dark",
             online === true || online === "online"
               ? "bg-emerald-400"
-              : online === "away"
+              : online === "away" || online === "recent"
                 ? "bg-amber-400"
                 : "bg-gray-300"
           )}

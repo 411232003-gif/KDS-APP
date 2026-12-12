@@ -6,13 +6,14 @@ import {
   EmailAuthProvider, reauthenticateWithCredential, updatePassword, deleteUser,
 } from "firebase/auth";
 import {
-  collection, deleteDoc, doc, onSnapshot, orderBy, query, updateDoc,
+  collection, deleteDoc, doc, getDocs, limit, onSnapshot, orderBy, query, updateDoc,
 } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase/client";
 import { paths } from "@/lib/services/paths";
 import { useAuth } from "@/features/auth/auth-context";
 import { useFamily } from "@/features/family/family-context";
 import { createInvitation, revokeInvitation } from "@/features/family/family-service";
+import { setUserBlocked } from "@/features/messaging/chat-service";
 import { changePasswordSchema } from "@/lib/validations";
 import { env } from "@/lib/env";
 import { Card, CardTitle } from "@/components/ui/card";
@@ -23,7 +24,8 @@ import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/components/ui/toast";
 import { useEffect } from "react";
 import type { Invitation } from "@/lib/types";
-import { AlertTriangle, Bell, Copy, KeyRound, Link2, LogOut, Trash2, UserX } from "lucide-react";
+import { AlertTriangle, Bell, Copy, KeyRound, Link2, LogOut, MessageSquareOff, RotateCcw, Trash2, UserX } from "lucide-react";
+import { Avatar } from "@/components/ui/avatar";
 import { MembersCard } from "@/features/family/members-card";
 import { renameFamily } from "@/features/family/family-service-addons";
 import { ModeSwitch } from "@/features/theme/mode-switch";
@@ -31,7 +33,7 @@ import { ModeSwitch } from "@/features/theme/mode-switch";
 export default function SettingsPage() {
   const fb = getFirebase();
   const { firebaseUser, profile, signOut } = useAuth();
-  const { family, myRole } = useFamily();
+  const { family, families, myRole, activeFamilyId, setActiveFamilyId } = useFamily();
    const { t, locale, setLocale } = useI18n();
   const { toast } = useToast();
   const router = useRouter();
@@ -133,6 +135,21 @@ export default function SettingsPage() {
 
       <Card>
         <CardTitle className="mb-3 flex items-center gap-2"><img src="/cats/cat-heart.png" alt="" className="h-6 w-6 object-contain" /> {t("settings.family")}</CardTitle>
+        {families.length > 1 && (
+          <div className="mb-3 flex flex-wrap gap-1.5">
+            {families.map((f) => (
+              <button
+                key={f.id}
+                onClick={() => setActiveFamilyId(f.id)}
+                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                  f.id === activeFamilyId ? "bg-gradient-to-r from-fam-pink to-fam-purple text-white shadow-puffy-sm" : "bg-muted"
+                }`}
+              >
+                <span>{f.emoji || "🏠"}</span> {f.name}
+              </button>
+            ))}
+          </div>
+        )}
         {(myRole === "owner" || myRole === "admin") && family && (
           <FamilyRename />
         )}
@@ -162,6 +179,8 @@ export default function SettingsPage() {
           )}
         </div>
       </Card>
+
+      <ChatPrivacyCard />
 
       <Card>
         <CardTitle className="mb-3 flex items-center gap-2"><img src="/cats/cat-paw.png" alt="" className="h-6 w-6 object-contain" /> {t("settings.notifications")}</CardTitle>
@@ -238,6 +257,87 @@ export default function SettingsPage() {
   );
 }
 
+
+function ChatPrivacyCard() {
+  const fb = getFirebase();
+  const { firebaseUser, profile } = useAuth();
+  const { t } = useI18n();
+  const { toast } = useToast();
+  const [users, setUsers] = useState<{ uid: string; displayName: string; photoURL: string | null }[]>([]);
+  const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    if (!fb || !firebaseUser) return;
+    getDocs(query(collection(fb.db, "users"), limit(80))).then((s) =>
+      setUsers(
+        s.docs
+          .map((d) => {
+            const v = d.data() as { displayName?: string; photoURL?: string | null };
+            return { uid: d.id, displayName: v.displayName ?? "?", photoURL: v.photoURL ?? null };
+          })
+          .filter((u) => u.uid !== firebaseUser.uid)
+      )
+    );
+  }, [fb, firebaseUser]);
+
+  const blocked = profile?.blockedUsers ?? [];
+  const filtered = users.filter((u) => u.displayName.toLowerCase().includes(search.toLowerCase()));
+
+  return (
+    <Card>
+      <CardTitle className="mb-1 flex items-center gap-2">
+        <MessageSquareOff className="h-4 w-4 text-fam-purple" /> {t("settings.chatPrivacy")}
+      </CardTitle>
+      <p className="mb-3 text-xs text-muted-foreground">{t("settings.chatPrivacyHint")}</p>
+      <Input
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        placeholder={t("common.search")}
+        className="mb-2"
+      />
+      <div className="max-h-64 space-y-1 overflow-y-auto scrollbar-cute">
+        {filtered.map((u) => {
+          const isBlocked = blocked.includes(u.uid);
+          return (
+            <div key={u.uid} className="flex items-center gap-3 rounded-2xl bg-muted px-3 py-2">
+              <Avatar src={u.photoURL} name={u.displayName} size={32} />
+              <span className="min-w-0 flex-1 truncate text-sm font-bold">{u.displayName}</span>
+              <label className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
+                {isBlocked ? t("settings.chatDenied") : t("settings.chatAllowed")}
+                <input
+                  type="checkbox"
+                  checked={!isBlocked}
+                  onChange={async () => {
+                    if (firebaseUser) await setUserBlocked(firebaseUser.uid, u.uid, !isBlocked);
+                  }}
+                  className="h-5 w-5 accent-fam-pink"
+                />
+              </label>
+            </div>
+          );
+        })}
+        {filtered.length === 0 && (
+          <p className="py-3 text-center text-xs font-bold text-muted-foreground">—</p>
+        )}
+      </div>
+      {blocked.length > 0 && (
+        <Button
+          variant="soft"
+          size="sm"
+          className="mt-3"
+          onClick={async () => {
+            if (fb && firebaseUser) {
+              await updateDoc(doc(fb.db, paths.user(firebaseUser.uid)), { blockedUsers: [] });
+              toast("✅", "success");
+            }
+          }}
+        >
+          <RotateCcw className="h-3.5 w-3.5" /> {t("settings.chatPrivacyReset")}
+        </Button>
+      )}
+    </Card>
+  );
+}
 
 function FamilyRename() {
   const { family } = useFamily();

@@ -12,11 +12,13 @@ export interface UserProfile {
   bio: string;
   mood: Mood | null;
   moodVisible: boolean;
-  birthday: string | null; // "MM-DD"
+  birthday: string | null; // "YYYY-MM-DD" (data lama: "MM-DD")
   theme: "light" | "dark" | "system";
   language: "id" | "en";
   familyIds: string[];
   onboardingComplete: boolean;
+  /** Uids yang diblokir agar tidak bisa mengirim chat pribadi ke user ini. */
+  blockedUsers?: string[];
   createdAt: Timestamp | null;
 }
 
@@ -81,6 +83,8 @@ export interface Photo {
   editMeta: Record<string, unknown> | null;
   uploaderId: string;
   uploaderName: string;
+  /** "hidden" = hanya terlihat oleh pengunggah; default/undefined = publik. */
+  visibility?: "public" | "hidden";
   createdAt: Timestamp | null;
 }
 
@@ -128,6 +132,18 @@ export interface Conversation {
   lastMessage: { text: string; senderName: string; type: MessageType } | null;
   lastMessageAt: Timestamp | null;
   lastRead: Record<string, Timestamp>;
+  /** Kode undangan grup (dipakai untuk tautan/QR gabung grup). */
+  inviteCode?: string | null;
+  createdAt: Timestamp | null;
+}
+
+export interface GroupInvite {
+  id: string;
+  code: string;
+  conversationId: string;
+  familyId: string;
+  groupName: string;
+  createdBy: string;
   createdAt: Timestamp | null;
 }
 

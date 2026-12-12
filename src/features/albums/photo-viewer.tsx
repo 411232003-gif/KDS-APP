@@ -9,14 +9,14 @@ import { getFirebase } from "@/lib/firebase/client";
 import { paths } from "@/lib/services/paths";
 import { useAuth } from "@/features/auth/auth-context";
 import { useFamily } from "@/features/family/family-context";
-import { addPhotoComment, setAlbumCover } from "./album-service";
+import { addPhotoComment, setAlbumCover, setPhotoVisibility } from "./album-service";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/components/ui/toast";
 import { formatDateTime } from "@/lib/utils/format";
 import {
-  ChevronLeft, ChevronRight, Heart, Image as ImageIcon, MessageCircle,
+  ChevronLeft, ChevronRight, Eye, EyeOff, Heart, Image as ImageIcon, MessageCircle,
   Send, Trash2, X, FolderInput, Sparkles,
 } from "lucide-react";
 import type { Album, Photo, PhotoComment } from "@/lib/types";
@@ -145,7 +145,14 @@ export function PhotoViewer({
           {/* info side */}
           <div className="flex w-full flex-col gap-3 overflow-y-auto bg-card p-5 scrollbar-cute md:w-96 md:rounded-l-4xl">
             <div>
-              <p className="text-sm font-extrabold">{current.uploaderName}</p>
+              <p className="text-sm font-extrabold">
+                {current.uploaderName}
+                {current.visibility === "hidden" && (
+                  <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-[10px] font-extrabold text-muted-foreground">
+                    <EyeOff className="mr-0.5 inline h-3 w-3" />{t("photos.hidden")}
+                  </span>
+                )}
+              </p>
               <p className="text-xs text-muted-foreground">
                 {current.createdAt ? formatDateTime(current.createdAt.toDate(), locale === "id" ? "id-ID" : "en-US") : ""}
                 {current.location ? ` · 📍 ${current.location}` : ""}
@@ -196,6 +203,24 @@ export function PhotoViewer({
               >
                 <ImageIcon className="h-3.5 w-3.5" /> Cover
               </Button>
+              {current.uploaderId === firebaseUser?.uid && (
+                <Button
+                  variant="soft"
+                  size="sm"
+                  onClick={async () => {
+                    if (!family) return;
+                    const next = current.visibility === "hidden" ? "public" : "hidden";
+                    await setPhotoVisibility(family.id, current.id, next);
+                    toast(next === "hidden" ? "🙈" : "👀", "success");
+                  }}
+                >
+                  {current.visibility === "hidden" ? (
+                    <><Eye className="h-3.5 w-3.5" /> {t("photos.makePublic")}</>
+                  ) : (
+                    <><EyeOff className="h-3.5 w-3.5" /> {t("photos.hide")}</>
+                  )}
+                </Button>
+              )}
               {(current.uploaderId === firebaseUser?.uid) && (
                 <Button variant="danger" size="sm" onClick={() => onDelete(current)}>
                   <Trash2 className="h-3.5 w-3.5" /> {t("common.delete")}

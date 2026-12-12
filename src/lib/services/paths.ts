@@ -21,6 +21,8 @@ export const paths = {
   event: (eid: string) => `events/${eid}`,
   notifications: "notifications",
   notification: (nid: string) => `notifications/${nid}`,
+  groupInvites: "groupInvites",
+  groupInvite: (code: string) => `groupInvites/${code}`,
   stickers: "stickers",
   // RTDB
   status: (uid: string) => `status/${uid}`,

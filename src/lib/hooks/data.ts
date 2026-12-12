@@ -19,10 +19,14 @@ export function useRecentPhotos(familyId: string | null, n = 9) {
       orderBy("createdAt", "desc"),
       limit(n)
     );
-    return onSnapshot(q, (s) => {
-      setPhotos(s.docs.map((d) => ({ id: d.id, ...d.data() }) as Photo));
-      setLoading(false);
-    });
+    return onSnapshot(
+      q,
+      (s) => {
+        setPhotos(s.docs.map((d) => ({ id: d.id, ...d.data() }) as Photo));
+        setLoading(false);
+      },
+      () => setLoading(false)
+    );
   }, [fb, familyId, n]);
   return { photos, loading };
 }
@@ -38,31 +42,85 @@ export function useAlbumPhotos(familyId: string | null, albumId: string | null) 
       where("albumId", "==", albumId),
       orderBy("createdAt", "desc")
     );
-    return onSnapshot(q, (s) => {
-      setPhotos(s.docs.map((d) => ({ id: d.id, ...d.data() }) as Photo));
-      setLoading(false);
-    });
+    return onSnapshot(
+      q,
+      (s) => {
+        setPhotos(s.docs.map((d) => ({ id: d.id, ...d.data() }) as Photo));
+        setLoading(false);
+      },
+      () => setLoading(false)
+    );
   }, [fb, familyId, albumId]);
   return { photos, loading };
 }
 
-export function useConversations(familyId: string | null, uid: string | null) {
+/** Semua foto yang diunggah user tertentu di keluarga aktif (urut desc di klien). */
+export function useUserPhotos(familyId: string | null, uid: string | null) {
+  const fb = getFirebase();
+  const [photos, setPhotos] = useState<Photo[]>([]);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    if (!fb || !familyId || !uid) return setLoading(false);
+    const q = query(collection(fb.db, paths.photos(familyId)), where("uploaderId", "==", uid));
+    return onSnapshot(
+      q,
+      (s) => {
+        const list = s.docs.map((d) => ({ id: d.id, ...d.data() }) as Photo);
+        list.sort((a, b) => (b.createdAt?.toMillis() ?? 0) - (a.createdAt?.toMillis() ?? 0));
+        setPhotos(list);
+        setLoading(false);
+      },
+      () => setLoading(false)
+    );
+  }, [fb, familyId, uid]);
+  return { photos, loading };
+}
+
+/** Semua foto yang difavoritkan user tertentu di keluarga aktif. */
+export function useUserFavorites(familyId: string | null, uid: string | null) {
+  const fb = getFirebase();
+  const [photos, setPhotos] = useState<Photo[]>([]);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    if (!fb || !familyId || !uid) return setLoading(false);
+    const q = query(collection(fb.db, paths.photos(familyId)), where("favoriteBy", "array-contains", uid));
+    return onSnapshot(
+      q,
+      (s) => {
+        const list = s.docs.map((d) => ({ id: d.id, ...d.data() }) as Photo);
+        list.sort((a, b) => (b.createdAt?.toMillis() ?? 0) - (a.createdAt?.toMillis() ?? 0));
+        setPhotos(list);
+        setLoading(false);
+      },
+      () => setLoading(false)
+    );
+  }, [fb, familyId, uid]);
+  return { photos, loading };
+}
+
+export function useConversations(uid: string | null) {
   const fb = getFirebase();
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
-    if (!fb || !familyId || !uid) return setLoading(false);
+    if (!fb || !uid) return setLoading(false);
+    // Semua percakapan di mana user jadi anggota — lintas ruang keluarga,
+    // supaya DM/grup dari pengguna lain tetap muncul walau beda keluarga.
     const q = query(
       collection(fb.db, paths.conversations),
-      where("familyId", "==", familyId),
-      where("memberIds", "array-contains", uid),
-      orderBy("lastMessageAt", "desc")
+      where("memberIds", "array-contains", uid)
     );
-    return onSnapshot(q, (s) => {
-      setConversations(s.docs.map((d) => ({ id: d.id, ...d.data() }) as Conversation));
-      setLoading(false);
-    });
-  }, [fb, familyId, uid]);
+    return onSnapshot(
+      q,
+      (s) => {
+        const list = s.docs.map((d) => ({ id: d.id, ...d.data() }) as Conversation);
+        list.sort((a, b) => (b.lastMessageAt?.toMillis() ?? 0) - (a.lastMessageAt?.toMillis() ?? 0));
+        setConversations(list);
+        setLoading(false);
+      },
+      () => setLoading(false)
+    );
+  }, [fb, uid]);
   return { conversations, loading };
 }
 
@@ -79,10 +137,14 @@ export function useEvents(familyId: string | null) {
       orderBy("date", "asc"),
       limit(20)
     );
-    return onSnapshot(q, (s) => {
-      setEvents(s.docs.map((d) => ({ id: d.id, ...d.data() }) as FamilyEvent));
-      setLoading(false);
-    });
+    return onSnapshot(
+      q,
+      (s) => {
+        setEvents(s.docs.map((d) => ({ id: d.id, ...d.data() }) as FamilyEvent));
+        setLoading(false);
+      },
+      () => setLoading(false)
+    );
   }, [fb, familyId]);
   return { events, loading };
 }
@@ -93,10 +155,14 @@ export function useDoc<T>(path: string | null): { data: (T & { id: string }) | n
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     if (!fb || !path) return setLoading(false);
-    return onSnapshot(doc(fb.db, path), (s) => {
-      setData(s.exists() ? ({ id: s.id, ...s.data() } as T & { id: string }) : null);
-      setLoading(false);
-    });
+    return onSnapshot(
+      doc(fb.db, path),
+      (s) => {
+        setData(s.exists() ? ({ id: s.id, ...s.data() } as T & { id: string }) : null);
+        setLoading(false);
+      },
+      () => setLoading(false)
+    );
   }, [fb, path]);
   return { data, loading };
 }

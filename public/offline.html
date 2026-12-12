@@ -5,18 +5,197 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Offline · Dursel Official</title>
 <style>
-  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;background:#FFF8F2;color:#493A4A;text-align:center}
-  .card{background:#fff;border-radius:2rem;padding:2rem;box-shadow:0 6px 0 rgba(73,58,74,.08),0 18px 34px -14px rgba(182,154,232,.45);max-width:320px}
-  .emoji{font-size:3rem}
-  h1{font-size:1.25rem;margin:.5rem 0}
-  p{font-size:.875rem;color:#8a7588}
+  :root{
+    --cream:#fff8f2; --pink:#f6a9c7; --soft-pink:#ffe0ec;
+    --lavender:#dccbff; --purple:#b69ae8; --ink:#493a4a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+    font-family:system-ui,sans-serif;background:var(--cream);color:var(--ink);
+    text-align:center;padding:1rem;
+    -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  }
+  .card{
+    background:#fff;border-radius:2rem;padding:2rem;
+    box-shadow:0 6px 0 rgba(73,58,74,.08),0 18px 34px -14px rgba(182,154,232,.45);
+    max-width:340px;width:100%;
+  }
+
+  /* ---------- Monster ---------- */
+  .monster{
+    width:200px;max-width:70%;margin:0 auto .75rem;
+    border:0;padding:0;background:transparent;cursor:pointer;
+    animation:monsterFloat 4s ease-in-out infinite;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .monster svg{display:block;width:100%;height:auto}
+  .monster:focus-visible{outline:3px solid var(--pink);outline-offset:6px;border-radius:1rem}
+
+  @keyframes monsterFloat{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-8px)}
+  }
+
+  .ear-left-outer,.ear-right-outer{fill:#d9c9f5}
+  .ear-left-inner,.ear-right-inner{fill:var(--purple)}
+  .eye-right-outer,.eye-left-outer,.nostril-right-outer,.nostril-left-outer,.body{fill:var(--lavender)}
+  .nostril-left-inner,.nostril-right-inner{fill:#b9a3e6}
+  .eye-right-inner,.eye-left-inner{fill:#fff}
+  .eye-right-pupil,.eye-left-pupil{fill:var(--ink)}
+  .freckle{fill:#a78fd6}
+  .mouth-back{fill:var(--ink)}
+  .tongue{fill:#ff6b8a}
+  .tooth-left,.tooth-right{fill:#ffffe1}
+
+  .mouth-back,.tongue,.teeth,.body,.freckles,.ears,.eye-right,.eye-left,.eyes,.nostrils{
+    transition:transform .3s cubic-bezier(.25,.8,.3,1);
+  }
+  .ears{transform-box:fill-box}
+  .ear-right{transform-box:fill-box;transform-origin:center;animation:earWiggle 2.6s ease-in-out infinite}
+  @keyframes earWiggle{
+    0%,88%,100%{transform:rotate(0deg)}
+    92%{transform:rotate(40deg)}
+    96%{transform:rotate(-8deg)}
+  }
+
+  .monster:hover .mouth-back,.monster:active .mouth-back{transform:translateY(-70px)}
+  .monster:hover .tongue,.monster:active .tongue{transform:translateY(-70px)}
+  .monster:hover .teeth,.monster:active .teeth{transform:translateY(-70px) scaleY(1.2)}
+  .monster:hover .body,.monster:active .body{transform:scaleY(1.06);transform-origin:center bottom;transform-box:fill-box}
+  .monster:hover .freckles,.monster:active .freckles{transform:translateY(-10px)}
+  .monster:hover .ears,.monster:active .ears{transform:translateY(6px)}
+  .monster:hover .eye-right,.monster:active .eye-right{transform:translate(-2px,2px)}
+  .monster:hover .eye-left,.monster:active .eye-left{transform:translate(2px,2px)}
+  .monster:hover .nostrils,.monster:active .nostrils{transform:translateY(-6px)}
+
+  /* ---------- Text ---------- */
+  .badge{
+    display:inline-block;background:var(--soft-pink);color:#c2527f;
+    font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+    padding:.3rem .8rem;border-radius:999px;margin-bottom:.5rem;
+  }
+  h1{font-size:1.35rem;margin:.25rem 0}
+  p{font-size:.875rem;color:#8a7588;margin:.35rem 0 0}
+  .hint{font-size:.75rem;color:#b39fc4;margin-top:.9rem}
+
+  @media (prefers-reduced-motion:reduce){
+    .monster,.ear-right{animation:none}
+    .monster *{transition:none}
+  }
 </style>
 </head>
 <body>
   <div class="card">
-    <div class="emoji">📡💔</div>
+    <button type="button" class="monster" id="monster" aria-label="Monster interaktif — ketuk untuk mencoba lagi">
+      <svg viewBox="0 0 242 109" xmlns="http://www.w3.org/2000/svg">
+        <!-- EARS -->
+        <g class="ears">
+          <g class="ear-left">
+            <ellipse class="ear-left-outer" transform="matrix(0.9391 -0.3436 0.3436 0.9391 -3.6062 17.8444)" cx="48.5" cy="19.1" rx="11.4" ry="13.8"/>
+            <ellipse class="ear-left-inner" transform="matrix(0.9391 -0.3436 0.3436 0.9391 -3.8876 17.4659)" cx="47.3" cy="19.7" rx="7.3" ry="11.2"/>
+          </g>
+          <g class="ear-right">
+            <ellipse class="ear-right-outer" transform="matrix(0.3436 -0.9391 0.9391 0.3436 106.5379 189.869)" cx="189.1" cy="18.7" rx="14.4" ry="11.9"/>
+            <ellipse class="ear-right-inner" transform="matrix(0.3436 -0.9391 0.9391 0.3436 106.8522 191.5127)" cx="190.4" cy="19.3" rx="11.7" ry="7.7"/>
+          </g>
+        </g>
+
+        <!-- EYES -->
+        <g class="eyes">
+          <defs>
+            <clipPath id="eyeRightClip">
+              <path d="M175,25 c0-11-7.8-20-17.5-20 S140,14,140,25 c0,0.7,0,1.3,0.1,2 h34.8 C175,26.3,175,25.7,175,25z"/>
+            </clipPath>
+          </defs>
+          <g class="eye-right">
+            <path class="eye-right-outer" d="M174.9,27H186 c0-0.3,0-0.7,0-1 c0-14.4-11.6-26-26-26 c-14.4,0-26,11.6-26,26 c0,0.3,0,0.7,0,1 h6.1H174.9z"/>
+            <path class="eye-right-inner" d="M175,25 c0-11-7.8-20-17.5-20 S140,14,140,25 c0,0.7,0,1.3,0.1,2 h34.8 C175,26.3,175,25.7,175,25z"/>
+            <g clip-path="url(#eyeRightClip)"><circle class="eye-right-pupil" cx="158" cy="18" r="5"/></g>
+          </g>
+          <defs>
+            <clipPath id="eyeLeftClip">
+              <path d="M97,25 c0-11-7.8-20-17.5-20 S62,14,62,25 c0,0.7,0,1.3,0.1,2 h34.8 C97,26.3,97,25.7,97,25z"/>
+            </clipPath>
+          </defs>
+          <g class="eye-left">
+            <path class="eye-left-outer" d="M96.9,27h6.1 c0-0.3,0-0.7,0-1 c0-14.4-11.6-26-26-26 C62.6,0,51,11.6,51,26 c0,0.3,0,0.7,0,1 h11.1H96.9z"/>
+            <path class="eye-left-inner" d="M97,25 c0-11-7.8-20-17.5-20 S62,14,62,25 c0,0.7,0,1.3,0.1,2 h34.8 C97,26.3,97,25.7,97,25z"/>
+            <g clip-path="url(#eyeLeftClip)"><circle class="eye-left-pupil" cx="80" cy="17.7" r="5"/></g>
+          </g>
+        </g>
+
+        <!-- NOSTRILS -->
+        <g class="nostrils">
+          <g class="nostril-right">
+            <ellipse class="nostril-right-outer" cx="130.5" cy="27.5" rx="6.5" ry="5.5"/>
+            <circle class="nostril-right-inner" cx="130" cy="28" r="4"/>
+          </g>
+          <g class="nostril-left">
+            <ellipse class="nostril-left-outer" cx="106.5" cy="27.5" rx="6.5" ry="5.5"/>
+            <circle class="nostril-left-inner" cx="107" cy="28" r="4"/>
+          </g>
+        </g>
+
+        <!-- BODY -->
+        <path class="body" d="M218,98H24 C10.8,98,0,87.2,0,74 V51 c0-13.2,10.8-24,24-24 h194 c13.2,0,24,10.8,24,24 v23 C242,87.2,231.2,98,218,98z"/>
+
+        <!-- FRECKLES -->
+        <g class="freckles">
+          <circle class="freckle" cx="13.7" cy="41.4" r="1.6"/>
+          <circle class="freckle" cx="20.1" cy="44.7" r="1.6"/>
+          <circle class="freckle" cx="19.6" cy="37.8" r="1.6"/>
+        </g>
+
+        <!-- MOUTH -->
+        <defs>
+          <clipPath id="mouthClip">
+            <path d="M218,98H24 C10.8,98,0,87.2,0,74 V51 c0-13.2,10.8-24,24-24 h194 c13.2,0,24,10.8,24,24 v23 C242,87.2,231.2,98,218,98z"/>
+          </clipPath>
+        </defs>
+        <g class="mouth" clip-path="url(#mouthClip)">
+          <g class="mouth-pieces">
+            <path class="mouth-back" d="M23.6,168.2 l-3-56.1 c0-7.8,6.4-14.1,14.1-14.1 h172.4 c7.8,0,14.1,6.4,14.1,14.1 l-3,56.1"/>
+            <path class="tongue" d="M174.9,168.2 c-7.3-5-24.5-9.9-54.8-9.9 s-48,5.1-54.8,9.9"/>
+          </g>
+        </g>
+
+        <!-- TEETH -->
+        <g class="teeth">
+          <path class="tooth-left" d="M115,97.9 v7.5 c0,2-1.7,3.6-3.6,3.6 H89.7 c-2,0-3.6-1.7-3.6-3.6 v-7.5H115z"/>
+          <path class="tooth-right" d="M154,97.9 v7.5 c0,2-1.7,3.6-3.6,3.6 h-21.7 c-2,0-3.6-1.7-3.6-3.6 v-7.5H154z"/>
+        </g>
+      </svg>
+    </button>
+
+    <div class="badge">Offline</div>
     <h1>Kamu sedang offline</h1>
-    <p>Beberapa fitur butuh koneksi internet. Coba lagi setelah terhubung.</p>
+    <p>Koneksi internet terputus. Beberapa fitur butuh internet... jangan sedih,, tenang, si monster nemenin kamu .</p>
+    <p class="hint">Ketuk monster untuk mencoba lagi</p>
   </div>
+
+  <script>
+    // Mata mengikuti kursor (tanpa library — halaman ini harus jalan offline)
+    var eyeLeftPupil = document.querySelector(".eye-left-pupil");
+    var eyeRightPupil = document.querySelector(".eye-right-pupil");
+    var eyeLeftInner = document.querySelector(".eye-left-inner");
+
+    window.addEventListener("mousemove", function (e) {
+      var eyeRect = eyeLeftInner.getBoundingClientRect();
+      var pupilRect = eyeLeftPupil.getBoundingClientRect();
+      var xMove = (eyeRect.width - pupilRect.width) / 2;
+      var yMove = (eyeRect.height - pupilRect.height) / 2;
+      var posX = ((e.clientX / window.innerWidth) * 2 - 1) * xMove;
+      var posY = ((e.clientY / window.innerHeight) * 2 - 1) * yMove;
+      var t = "translate(" + posX + "px," + posY + "px)";
+      eyeLeftPupil.style.transform = t;
+      eyeRightPupil.style.transform = t;
+    });
+
+    // Ketuk monster -> coba muat ulang
+    document.getElementById("monster").addEventListener("click", function () {
+      location.reload();
+    });
+  </script>
 </body>
 </html>

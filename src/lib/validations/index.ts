@@ -31,7 +31,7 @@ export const profileSchema = z.object({
   displayName: z.string().min(2).max(50),
   username: usernameSchema,
   bio: z.string().max(200).optional().or(z.literal("")),
-  birthday: z.string().regex(/^\d{2}-\d{2}$/).optional().or(z.literal("")),
+  birthday: z.string().regex(/^(\d{4}-)?\d{2}-\d{2}$/).optional().or(z.literal("")),
 });
 
 export const familySchema = z.object({

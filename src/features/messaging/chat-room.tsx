@@ -25,7 +25,9 @@ import {
   Pin, Reply, Send, Smile, Square, Trash2, X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import type { Conversation, Message } from "@/lib/types";
+import { useDoc } from "@/lib/hooks/data";
+import type { Conversation, Message, UserProfile } from "@/lib/types";
+import type { TranslationKey } from "@/lib/i18n/dictionaries";
 import { STICKER_PACK } from "./stickers";
 import { GroupSettings } from "./group-settings";
 import { uploadCustomSticker, useCustomStickers } from "./sticker-service";
@@ -66,7 +68,18 @@ export function ChatRoom({ conversationId }: { conversationId: string }) {
   const otherUid = conv?.type === "direct" ? conv.memberIds.find((u) => u !== firebaseUser?.uid) : undefined;
   const otherMember = members.find((m) => m.uid === otherUid);
   const presence = usePresence(otherUid ? [otherUid] : []);
-  const title = conv?.type === "group" ? conv.name : otherMember?.displayName ?? "…";
+  const { data: otherUser } = useDoc<UserProfile>(otherUid ? paths.user(otherUid) : null);
+  const otherName = otherMember?.displayName ?? otherUser?.displayName;
+  const otherPhoto = otherMember?.photoURL ?? otherUser?.photoURL;
+  const title = conv?.type === "group" ? conv.name : otherName ?? "…";
+
+  // Status blokir dua arah untuk chat pribadi.
+  const iBlocked = !!(otherUid && profile?.blockedUsers?.includes(otherUid));
+  const theyBlocked = !!(firebaseUser && otherUser?.blockedUsers?.includes(firebaseUser.uid));
+  const chatBlocked = conv?.type === "direct" && (iBlocked || theyBlocked);
+
+  const presenceKey = (s?: string): TranslationKey =>
+    s === "online" ? "presence.online" : s === "away" ? "presence.away" : s === "recent" ? "presence.recent" : "presence.offline";
 
   // conversation doc
   useEffect(() => {
@@ -209,7 +222,7 @@ export function ChatRoom({ conversationId }: { conversationId: string }) {
           <ArrowLeft className="h-5 w-5" />
         </button>
         <Avatar
-          src={conv?.type === "direct" ? otherMember?.photoURL : conv?.photoURL}
+          src={conv?.type === "direct" ? otherPhoto : conv?.photoURL}
           name={title ?? "…"}
           size={40}
           online={conv?.type === "direct" ? presence[otherUid ?? ""] ?? "offline" : null}
@@ -220,7 +233,7 @@ export function ChatRoom({ conversationId }: { conversationId: string }) {
             {typers.length > 0
               ? `${typers.join(", ")} ${t("chat.typing")}`
               : conv?.type === "direct"
-                ? presence[otherUid ?? ""] ? "online" : "offline"
+                ? t(presenceKey(presence[otherUid ?? ""]))
                 : `${conv?.memberIds.length ?? 0} ${t("family.members").toLowerCase()}`}
           </p>
         </div>
@@ -474,6 +487,11 @@ export function ChatRoom({ conversationId }: { conversationId: string }) {
       )}
 
       {/* input bar */}
+      {chatBlocked ? (
+        <div className="glass border-t border-border px-4 py-4 pb-safe text-center text-sm font-bold text-muted-foreground">
+          {iBlocked ? t("chat.youBlocked") : t("chat.blockedYou")}
+        </div>
+      ) : (
       <div className="glass flex items-end gap-2 border-t border-border px-3 py-2.5 pb-safe">
         <button onClick={() => setPicker(picker === "emoji" ? "none" : "emoji")} className="rounded-full p-2.5 hover:bg-muted">
           <Smile className="h-5 w-5 text-muted-foreground" />
@@ -528,6 +546,7 @@ export function ChatRoom({ conversationId }: { conversationId: string }) {
           </button>
         )}
       </div>
+      )}
 
       {conv && (
         <GroupSettings

@@ -109,6 +109,7 @@ export async function uploadPhoto(
     editMeta: null,
     uploaderId: uid,
     uploaderName,
+    visibility: "public",
     createdAt: serverTimestamp(),
   });
   await updateDoc(doc(fb.db, paths.album(familyId, albumId)), {
@@ -156,6 +157,7 @@ export async function saveEditedPhoto(
     editMeta: meta.editMeta ?? null,
     uploaderId: uid,
     uploaderName,
+    visibility: "public",
     createdAt: serverTimestamp(),
   });
   await updateDoc(doc(fb.db, paths.album(familyId, albumId)), {
@@ -185,6 +187,13 @@ export async function movePhoto(familyId: string, photo: Photo, targetAlbumId: s
   batch.update(doc(fb.db, paths.album(familyId, photo.albumId)), { photoCount: increment(-1) });
   batch.update(doc(fb.db, paths.album(familyId, targetAlbumId)), { photoCount: increment(1) });
   await batch.commit();
+}
+
+/** Atur foto jadi publik atau tersembunyi (hanya pemilik yang melihat). */
+export async function setPhotoVisibility(familyId: string, photoId: string, visibility: "public" | "hidden") {
+  const fb = getFirebase();
+  if (!fb) return;
+  await updateDoc(doc(fb.db, paths.photo(familyId, photoId)), { visibility });
 }
 
 export async function toggleFavorite(familyId: string, photo: Photo, uid: string) {

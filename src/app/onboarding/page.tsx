@@ -25,7 +25,11 @@ export default function OnboardingPage() {
   const [step, setStep] = useState<Step>(0);
   const [displayName, setDisplayName] = useState(profile?.displayName ?? "");
   const [username, setUsername] = useState(profile?.username ?? "");
-  const [birthday, setBirthday] = useState(profile?.birthday ?? "");
+  // Format lama "MM-DD" ditampilkan dengan tahun 2000 agar bisa diedit ulang.
+  const [birthday, setBirthday] = useState(() => {
+    const b = profile?.birthday ?? "";
+    return b.length === 5 ? `2000-${b}` : b;
+  });
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(profile?.photoURL ?? null);
   const [mode, setMode] = useState<"create" | "join">("create");
@@ -121,8 +125,10 @@ export default function OnboardingPage() {
               <Field label={`${t("home.birthdays")} (${t("common.optional")})`}>
                 <Input
                   type="date"
-                  value={birthday ? `2000-${birthday}` : ""}
-                  onChange={(e) => setBirthday(e.target.value ? e.target.value.slice(5) : "")}
+                  min="1900-01-01"
+                  max={new Date().toISOString().slice(0, 10)}
+                  value={birthday}
+                  onChange={(e) => setBirthday(e.target.value)}
                 />
               </Field>
               {err && <p className="text-sm font-bold text-red-500">{err}</p>}

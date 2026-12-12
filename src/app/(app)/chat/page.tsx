@@ -1,13 +1,15 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { collection, documentId, getDocs, query, where } from "firebase/firestore";
+import { getFirebase } from "@/lib/firebase/client";
 import { useAuth } from "@/features/auth/auth-context";
 import { useFamily } from "@/features/family/family-context";
 import { useConversations } from "@/lib/hooks/data";
 import { usePresence } from "@/lib/hooks/use-presence";
-import { startDirectConversation, createGroupConversation } from "@/features/messaging/chat-service";
+import { startDirectConversation, createGroupConversation, ChatBlockedError } from "@/features/messaging/chat-service";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -25,7 +27,7 @@ export default function ChatPage() {
   const { t, locale } = useI18n();
   const { toast } = useToast();
   const router = useRouter();
-  const { conversations, loading } = useConversations(family?.id ?? null, firebaseUser?.uid ?? null);
+  const { conversations, loading } = useConversations(firebaseUser?.uid ?? null);
   const [search, setSearch] = useState("");
   const [newChatOpen, setNewChatOpen] = useState(false);
   const [groupOpen, setGroupOpen] = useState(false);
@@ -36,10 +38,41 @@ export default function ChatPage() {
   const otherUids = conversations.filter((c) => c.type === "direct").map((c) => c.memberIds.find((u) => u !== firebaseUser?.uid) ?? "");
   const presence = usePresence(otherUids);
 
+  // Nama/foto lawan chat yang bukan anggota keluarga aktif.
+  const [userMap, setUserMap] = useState<Record<string, { displayName: string; photoURL: string | null }>>({});
+  useEffect(() => {
+    const fb = getFirebase();
+    if (!fb) return;
+    const missing = [...new Set(otherUids.filter((u) => u && !members.some((m) => m.uid === u) && !userMap[u]))];
+    if (!missing.length) return;
+    const chunks: string[][] = [];
+    for (let i = 0; i < missing.length; i += 10) chunks.push(missing.slice(i, i + 10));
+    Promise.all(
+      chunks.map((c) => getDocs(query(collection(fb.db, "users"), where(documentId(), "in", c))))
+    ).then((snaps) => {
+      const add: typeof userMap = {};
+      snaps.forEach((s) =>
+        s.forEach((d) => {
+          const v = d.data() as { displayName?: string; photoURL?: string | null };
+          add[d.id] = { displayName: v.displayName ?? "?", photoURL: v.photoURL ?? null };
+        })
+      );
+      setUserMap((m) => ({ ...m, ...add }));
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conversations, members]);
+
   const convTitle = (c: (typeof conversations)[number]) => {
     if (c.type === "group") return c.name ?? "Grup";
-    const other = members.find((m) => m.uid === c.memberIds.find((u) => u !== firebaseUser?.uid));
-    return other?.displayName ?? "…";
+    const otherUid = c.memberIds.find((u) => u !== firebaseUser?.uid);
+    const other = members.find((m) => m.uid === otherUid);
+    return other?.displayName ?? (otherUid ? userMap[otherUid]?.displayName : undefined) ?? "…";
+  };
+
+  const convPhoto = (c: (typeof conversations)[number]) => {
+    if (c.type === "group") return c.photoURL;
+    const otherUid = c.memberIds.find((u) => u !== firebaseUser?.uid);
+    return members.find((m) => m.uid === otherUid)?.photoURL ?? (otherUid ? userMap[otherUid]?.photoURL : null);
   };
 
   const filtered = useMemo(
@@ -56,9 +89,17 @@ export default function ChatPage() {
 
   const startDm = async (otherUid: string) => {
     if (!family || !firebaseUser || !profile) return;
-    const cid = await startDirectConversation(family.id, { uid: firebaseUser.uid, name: profile.displayName }, otherUid);
-    setNewChatOpen(false);
-    router.push(`/chat/${cid}`);
+    try {
+      const cid = await startDirectConversation(family.id, { uid: firebaseUser.uid, name: profile.displayName }, otherUid);
+      setNewChatOpen(false);
+      router.push(`/chat/${cid}`);
+    } catch (e) {
+      if (e instanceof ChatBlockedError) {
+        toast(e.reason === "youBlocked" ? t("chat.youBlocked") : t("chat.blockedYou"), "error");
+      } else {
+        toast((e as Error).message, "error");
+      }
+    }
   };
 
   const createGroup = async () => {
@@ -101,7 +142,6 @@ export default function ChatPage() {
         <div className="space-y-1.5">
           {filtered.map((c) => {
             const other = c.type === "direct" ? c.memberIds.find((u) => u !== firebaseUser?.uid) : undefined;
-            const m = members.find((x) => x.uid === other);
             const isGroup = c.type === "group";
             return (
               <Link
@@ -110,7 +150,7 @@ export default function ChatPage() {
                 className="card-3d flex items-center gap-3 p-3 transition hover:-translate-y-0.5"
               >
                 <Avatar
-                  src={isGroup ? c.photoURL : m?.photoURL}
+                  src={isGroup ? c.photoURL : convPhoto(c)}
                   name={convTitle(c)}
                   size={48}
                   online={!isGroup && other ? presence[other] ?? "offline" : null}

@@ -1,9 +1,9 @@
 "use client";
 
-import { FamilySwitcher } from "@/features/family/family-switcher";
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
 import { InstallButton } from "./install-button";
+import { NotificationBell } from "./notification-bell";
 
 export function TopBar() {
   const { t } = useI18n();
@@ -16,14 +16,9 @@ export function TopBar() {
           <span className="block truncate text-[10px] font-bold text-muted-foreground">{t("app.tagline")}</span>
         </span>
       </Link>
-      <div className="hidden md:block">
-        <FamilySwitcher />
-      </div>
       <div className="ml-auto flex shrink-0 items-center gap-2">
+        <NotificationBell />
         <InstallButton />
-        <div className="md:hidden">
-          <FamilySwitcher iconOnly />
-        </div>
       </div>
     </header>
   );
