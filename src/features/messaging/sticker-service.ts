@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { addDoc, collection, onSnapshot, orderBy, query, serverTimestamp, where } from "firebase/firestore";
+import { addDoc, collection, onSnapshot, query, serverTimestamp, where } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase/client";
 import { getSupabase, MEDIA_BUCKET, publicMediaUrl } from "@/lib/supabase/client";
 import { processImage, validateImageFile, LIMITS } from "@/lib/utils/image";
@@ -16,10 +16,13 @@ export function useCustomStickers(familyId: string | null): Sticker[] {
     if (!fb || !familyId) return;
     const q = query(
       collection(fb.db, paths.stickers),
-      where("familyId", "==", familyId),
-      orderBy("createdAt", "desc")
+      where("familyId", "==", familyId)
     );
-    return onSnapshot(q, (s) => setStickers(s.docs.map((d) => ({ id: d.id, ...d.data() }) as Sticker)));
+    return onSnapshot(q, (s) => {
+      const list = s.docs.map((d) => ({ id: d.id, ...d.data() }) as Sticker);
+      list.sort((a, b) => (b.createdAt?.toMillis() ?? 0) - (a.createdAt?.toMillis() ?? 0));
+      setStickers(list);
+    });
   }, [fb, familyId]);
   return stickers;
 }

@@ -77,8 +77,24 @@ function EditorInner() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [family]);
 
-  const loadImage = (f: File) => {
-    const url = URL.createObjectURL(f);
+  const loadImage = async (f: File) => {
+    let blob: Blob = f;
+    const isHeic = /hei[cf]/i.test(f.type) || /\.hei[cf]$/i.test(f.name);
+    if (isHeic) {
+      try {
+        // Foto iPhone berformat HEIC tidak bisa didecode <img> — konversi dulu.
+        const heic2any = (await import("heic2any")).default;
+        const out = await heic2any({ blob: f, toType: "image/jpeg", quality: 0.92 });
+        blob = Array.isArray(out) ? out[0] : out;
+      } catch {
+        toast("Foto HEIC tidak bisa dikonversi — coba foto lain", "error");
+        return;
+      }
+    } else if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(f.type)) {
+      toast("Format harus JPG, PNG, WebP, GIF, atau HEIC.", "error");
+      return;
+    }
+    const url = URL.createObjectURL(blob);
     const image = new Image();
     image.onload = () => {
       setImg(image);
@@ -86,6 +102,7 @@ function EditorInner() {
       setScale(1);
       setRotation(0);
     };
+    image.onerror = () => toast("Foto tidak bisa dibuka — coba file lain", "error");
     image.src = url;
   };
 

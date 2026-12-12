@@ -213,7 +213,7 @@ export default function SettingsPage() {
                     const opts: NotificationOptions = {
                       body: "Notifikasi aktif — kamu akan menerima bubble saat ada pesan baru.",
                       icon: "/icons/icon-192.png",
-                      badge: "/icons/icon-192.png",
+                      badge: "/icons/icon-badge.png",
                       data: { link: "/notifications" },
                     };
                     if (reg?.showNotification) await reg.showNotification("Dursel", opts);

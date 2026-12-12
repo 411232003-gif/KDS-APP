@@ -21,6 +21,7 @@
     "browser-image-compression": "^2.0.2",
     "firebase": "^11.10.0",
     "framer-motion": "^11.18.0",
+    "heic2any": "^0.0.4",
     "livekit-client": "^2.26.3",
     "livekit-server-sdk": "^2.20.2",
     "lucide-react": "^1.90.0",

@@ -190,6 +190,7 @@ export interface Sticker {
   url?: string;
   familyId?: string;
   createdBy?: string;
+  createdAt?: Timestamp;
 }
 
 export const MOODS: { id: Mood; emoji: string; labelId: string; labelEn: string }[] = [

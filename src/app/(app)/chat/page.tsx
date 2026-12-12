@@ -140,9 +140,11 @@ export default function ChatPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-black">{t("chat.title")}</h1>
         <div className="flex gap-2">
-          <Button variant="soft" onClick={() => setNewChatOpen(true)}>
-            <MessageCirclePlus className="h-4 w-4" /> {t("chat.newChat")}
-          </Button>
+          {tab === "direct" && (
+            <Button variant="soft" onClick={() => setNewChatOpen(true)}>
+              <MessageCirclePlus className="h-4 w-4" /> {t("chat.newChat")}
+            </Button>
+          )}
           <Button onClick={() => setGroupOpen(true)}>
             <Users className="h-4 w-4" /> {t("chat.newGroup")}
           </Button>
@@ -259,7 +261,7 @@ export default function ChatPage() {
           </Field>
           <div>
             <p className="mb-2 text-xs font-extrabold uppercase text-muted-foreground">{t("chat.members")}</p>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="scrollbar-cute flex max-h-44 flex-wrap content-start gap-1.5 overflow-y-auto">
               {members
                 .filter((m) => m.uid !== firebaseUser?.uid)
                 .map((m) => (

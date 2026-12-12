@@ -2,7 +2,7 @@
 
 import {
   addDoc, arrayUnion, collection, deleteDoc, doc, getDoc, getDocs,
-  query, serverTimestamp, setDoc, updateDoc, arrayRemove, where,
+  query, serverTimestamp, setDoc, updateDoc, arrayRemove, where, writeBatch,
 } from "firebase/firestore";
 import { ref as rtdbRef, remove as rtdbRemove, set as rtdbSet, serverTimestamp as rtdbTs } from "firebase/database";
 import { getFirebase } from "@/lib/firebase/client";
@@ -327,6 +327,28 @@ export async function markConversationRead(cid: string, uid: string, messageIds:
       updateDoc(doc(fb.db, paths.message(cid, mid)), { readBy: arrayUnion(uid) }).catch(() => {})
     )
   );
+  // Tandai juga notifikasi "pesan" untuk percakapan ini sebagai dibaca,
+  // supaya angka badge di lonceng ikut hilang begitu chat dibuka.
+  const ns = await getDocs(
+    query(
+      collection(fb.db, paths.notifications),
+      where("userId", "==", uid),
+      where("read", "==", false)
+    )
+  ).catch(() => null);
+  if (ns) {
+    const links = [`/chat/${cid}`, `/groups/${cid}`];
+    const batch = writeBatch(fb.db);
+    let any = false;
+    ns.docs.forEach((d) => {
+      const n = d.data();
+      if (n.type === "message" && links.includes(n.link)) {
+        batch.update(d.ref, { read: true });
+        any = true;
+      }
+    });
+    if (any) await batch.commit().catch(() => {});
+  }
 }
 
 export function setTyping(cid: string, uid: string, name: string, typing: boolean) {

@@ -44,7 +44,7 @@ export function NotificationPopups() {
             const options: NotificationOptions = {
               body: n.body ?? "",
               icon: "/icons/icon-192.png",
-              badge: "/icons/icon-192.png",
+              badge: "/icons/icon-badge.png",
               tag: change.doc.id,
               data: { link: n.link ?? "/notifications" },
             };
