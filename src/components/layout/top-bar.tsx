@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Settings } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { InstallButton } from "./install-button";
 import { NotificationBell } from "./notification-bell";
@@ -18,6 +19,14 @@ export function TopBar() {
       </Link>
       <div className="ml-auto flex shrink-0 items-center gap-2">
         <NotificationBell />
+        <Link
+          href="/settings"
+          aria-label={t("nav.settings")}
+          title={t("nav.settings")}
+          className="flex h-10 w-10 items-center justify-center rounded-2xl bg-muted shadow-puffy-sm transition hover:brightness-105"
+        >
+          <Settings className="h-5 w-5" />
+        </Link>
         <InstallButton />
       </div>
     </header>
