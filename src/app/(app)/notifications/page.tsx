@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  collection, doc, onSnapshot, orderBy, query, updateDoc, where, writeBatch, getDocs, limit,
+  collection, doc, onSnapshot, query, updateDoc, where, writeBatch, getDocs,
 } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase/client";
 import { paths } from "@/lib/services/paths";
@@ -26,12 +26,12 @@ export default function NotificationsPage() {
     if (!fb || !firebaseUser) return;
     const q = query(
       collection(fb.db, paths.notifications),
-      where("userId", "==", firebaseUser.uid),
-      orderBy("createdAt", "desc"),
-      limit(50)
+      where("userId", "==", firebaseUser.uid)
     );
     return onSnapshot(q, (s) => {
-      setItems(s.docs.map((d) => ({ id: d.id, ...d.data() }) as AppNotification));
+      const list = s.docs.map((d) => ({ id: d.id, ...d.data() }) as AppNotification);
+      list.sort((a, b) => (b.createdAt?.toMillis() ?? 0) - (a.createdAt?.toMillis() ?? 0));
+      setItems(list.slice(0, 50));
       setLoading(false);
     });
   }, [fb, firebaseUser]);

@@ -185,7 +185,8 @@ export function AssistantChat() {
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label={t("assistant.open")}
-        className="btn-puffy fixed bottom-24 right-4 z-[60] h-12 w-12 rounded-full text-xl md:right-6"
+        className="btn-puffy fixed right-4 z-[80] h-12 w-12 rounded-full text-xl md:right-6"
+        style={{ bottom: "calc(88px + env(safe-area-inset-bottom))" }}
       >
         {open ? (
           <X className="h-5 w-5" />
@@ -195,7 +196,10 @@ export function AssistantChat() {
       </button>
 
       {open && (
-        <div className="card-3d fixed bottom-40 right-4 z-[60] flex h-[28rem] max-h-[70dvh] w-[21rem] max-w-[calc(100vw-2rem)] flex-col overflow-hidden md:right-6">
+        <div
+          className="card-3d fixed right-4 z-[80] flex h-[28rem] max-h-[70dvh] w-[21rem] max-w-[calc(100vw-2rem)] flex-col overflow-hidden md:right-6"
+          style={{ bottom: "calc(148px + env(safe-area-inset-bottom))" }}
+        >
           {/* Header */}
           <div className="flex items-center gap-2.5 bg-gradient-to-r from-fam-pink to-fam-purple px-4 py-3 text-white">
             <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-white/25">

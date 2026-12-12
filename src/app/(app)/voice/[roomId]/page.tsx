@@ -16,8 +16,11 @@ import { SetupBanner } from "@/components/ui/setup-banner";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils/cn";
 import {
-  ArrowLeft, Mic, MicOff, MonitorUp, PhoneOff, Video, VideoOff, Camera,
+  ArrowLeft, Copy, Mic, MicOff, MonitorUp, PhoneOff, QrCode, Video, VideoOff, Camera,
 } from "lucide-react";
+import { Modal } from "@/components/ui/modal";
+import { Button } from "@/components/ui/button";
+import QRCode from "react-qr-code";
 import type { VoiceRoom as VRoom } from "@/lib/types";
 import "@livekit/components-styles";
 
@@ -205,6 +208,8 @@ export default function VoiceRoomPage() {
   const [error, setError] = useState<string | null>(null);
   const { data: room } = useDoc<VRoom>(paths.voiceRoom(roomId));
   const [connState, setConnState] = useState<ConnectionState>(ConnectionState.Disconnected);
+  const [shareOpen, setShareOpen] = useState(false);
+  const roomLink = `${env.appUrl}/voice/${roomId}`;
 
   useEffect(() => {
     if (!firebaseUser || !isLivekitConfigured()) return;
@@ -250,7 +255,30 @@ export default function VoiceRoomPage() {
             {connState === ConnectionState.Connecting ? t("common.loading") : room?.description ?? "…"}
           </p>
         </div>
+        <button
+          onClick={() => setShareOpen(true)}
+          aria-label={t("voice.share")}
+          title={t("voice.share")}
+          className="rounded-full bg-white/15 p-2"
+        >
+          <QrCode className="h-5 w-5" />
+        </button>
       </header>
+
+      <Modal open={shareOpen} onClose={() => setShareOpen(false)} title={t("voice.share")}>
+        <div className="flex flex-col items-center gap-3">
+          <div className="rounded-2xl bg-white p-3 shadow-puffy-sm">
+            <QRCode value={roomLink} size={180} />
+          </div>
+          <p className="w-full truncate rounded-xl bg-muted px-3 py-2 text-center text-xs font-bold" title={roomLink}>
+            {roomLink}
+          </p>
+          <Button variant="soft" className="w-full" onClick={() => navigator.clipboard?.writeText(roomLink)}>
+            <Copy className="h-4 w-4" /> {t("chat.copyLink")}
+          </Button>
+          <p className="text-center text-[11px] text-muted-foreground">{t("voice.shareHint")}</p>
+        </div>
+      </Modal>
 
       {error ? (
         <div className="flex min-h-dvh items-center justify-center p-6">

@@ -24,7 +24,8 @@ import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/components/ui/toast";
 import { useEffect } from "react";
 import type { Invitation } from "@/lib/types";
-import { AlertTriangle, Bell, Copy, KeyRound, Link2, LogOut, MessageSquareOff, RotateCcw, Trash2, UserX } from "lucide-react";
+import { AlertTriangle, Bell, ChevronLeft, ChevronRight, Copy, KeyRound, Link2, LogOut, MessageSquareOff, RotateCcw, Trash2, UserX } from "lucide-react";
+import QRCode from "react-qr-code";
 import { Avatar } from "@/components/ui/avatar";
 import { MembersCard } from "@/features/family/members-card";
 import { renameFamily } from "@/features/family/family-service-addons";
@@ -161,9 +162,14 @@ export default function SettingsPage() {
         <CardTitle className="mb-3 flex items-center gap-2"><Link2 className="h-4 w-4" /> {t("family.invite")}</CardTitle>
         <div className="space-y-2">
           {invites.filter((i) => !i.revoked).map((i) => (
-            <div key={i.id} className="flex items-center gap-2 rounded-2xl bg-muted px-3 py-2">
-              <code className="flex-1 truncate text-xs font-bold">{i.code}</code>
-              <span className="text-[10px] text-muted-foreground">{i.uses}/{i.maxUses}</span>
+            <div key={i.id} className="flex items-center gap-3 rounded-2xl bg-muted px-3 py-2">
+              <div className="shrink-0 rounded-xl bg-white p-1.5 shadow-puffy-sm" title={inviteLink(i.code)}>
+                <QRCode value={inviteLink(i.code)} size={72} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-bold" title={inviteLink(i.code)}>{inviteLink(i.code)}</p>
+                <p className="text-[10px] text-muted-foreground">{i.uses}/{i.maxUses}</p>
+              </div>
               <button onClick={() => copy(inviteLink(i.code))} className="rounded-full p-1.5 hover:bg-card"><Copy className="h-3.5 w-3.5" /></button>
               {(myRole === "owner" || myRole === "admin") && (
                 <button onClick={() => family && revokeInvitation(family.id, i.id)} className="rounded-full p-1.5 text-red-400 hover:bg-card">
@@ -265,6 +271,8 @@ function ChatPrivacyCard() {
   const { toast } = useToast();
   const [users, setUsers] = useState<{ uid: string; displayName: string; photoURL: string | null }[]>([]);
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(0);
+  const PAGE_SIZE = 5;
 
   useEffect(() => {
     if (!fb || !firebaseUser) return;
@@ -282,6 +290,9 @@ function ChatPrivacyCard() {
 
   const blocked = profile?.blockedUsers ?? [];
   const filtered = users.filter((u) => u.displayName.toLowerCase().includes(search.toLowerCase()));
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const curPage = Math.min(page, pageCount - 1);
+  const pageUsers = filtered.slice(curPage * PAGE_SIZE, (curPage + 1) * PAGE_SIZE);
 
   return (
     <Card>
@@ -291,12 +302,15 @@ function ChatPrivacyCard() {
       <p className="mb-3 text-xs text-muted-foreground">{t("settings.chatPrivacyHint")}</p>
       <Input
         value={search}
-        onChange={(e) => setSearch(e.target.value)}
+        onChange={(e) => {
+          setSearch(e.target.value);
+          setPage(0);
+        }}
         placeholder={t("common.search")}
         className="mb-2"
       />
-      <div className="max-h-64 space-y-1 overflow-y-auto scrollbar-cute">
-        {filtered.map((u) => {
+      <div className="space-y-1">
+        {pageUsers.map((u) => {
           const isBlocked = blocked.includes(u.uid);
           return (
             <div key={u.uid} className="flex items-center gap-3 rounded-2xl bg-muted px-3 py-2">
@@ -320,6 +334,29 @@ function ChatPrivacyCard() {
           <p className="py-3 text-center text-xs font-bold text-muted-foreground">—</p>
         )}
       </div>
+      {pageCount > 1 && (
+        <div className="mt-2 flex items-center justify-between">
+          <button
+            onClick={() => setPage(curPage - 1)}
+            disabled={curPage === 0}
+            aria-label="Zurück"
+            className="rounded-full p-1.5 text-muted-foreground transition enabled:hover:bg-muted disabled:opacity-30"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <span className="text-[10px] font-extrabold text-muted-foreground">
+            {curPage + 1} / {pageCount}
+          </span>
+          <button
+            onClick={() => setPage(curPage + 1)}
+            disabled={curPage >= pageCount - 1}
+            aria-label="Weiter"
+            className="rounded-full p-1.5 text-muted-foreground transition enabled:hover:bg-muted disabled:opacity-30"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+      )}
       {blocked.length > 0 && (
         <Button
           variant="soft"

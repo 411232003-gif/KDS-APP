@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { collection, documentId, getDocs, query, where } from "firebase/firestore";
+import { collection, documentId, getDocs, limit, query, where } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase/client";
 import { useAuth } from "@/features/auth/auth-context";
 import { useFamily } from "@/features/family/family-context";
@@ -29,7 +29,9 @@ export default function ChatPage() {
   const router = useRouter();
   const { conversations, loading } = useConversations(firebaseUser?.uid ?? null);
   const [search, setSearch] = useState("");
+  const [tab, setTab] = useState<"all" | "direct" | "group">("all");
   const [newChatOpen, setNewChatOpen] = useState(false);
+  const [otherUsers, setOtherUsers] = useState<{ uid: string; displayName: string; photoURL: string | null }[]>([]);
   const [groupOpen, setGroupOpen] = useState(false);
   const [gName, setGName] = useState("");
   const [gDesc, setGDesc] = useState("");
@@ -76,10 +78,30 @@ export default function ChatPage() {
   };
 
   const filtered = useMemo(
-    () => conversations.filter((c) => convTitle(c).toLowerCase().includes(search.toLowerCase())),
+    () => conversations
+      .filter((c) => tab === "all" || c.type === tab)
+      .filter((c) => convTitle(c).toLowerCase().includes(search.toLowerCase())),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [conversations, search, members]
+    [conversations, search, members, tab]
   );
+
+  // Alle App-Benutzer laden, sobald der "Neuer Chat"-Dialog offen ist
+  // (private Chats sind auch ausserhalb der Familie moeglich).
+  useEffect(() => {
+    const fb = getFirebase();
+    if (!fb || !newChatOpen) return;
+    getDocs(query(collection(fb.db, "users"), limit(80))).then((s) =>
+      setOtherUsers(
+        s.docs
+          .map((d) => {
+            const v = d.data() as { displayName?: string; photoURL?: string | null };
+            return { uid: d.id, displayName: v.displayName ?? "?", photoURL: v.photoURL ?? null };
+          })
+          .filter((u) => u.uid !== firebaseUser?.uid && !members.some((m) => m.uid === u.uid))
+      )
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [newChatOpen]);
 
   const unread = (c: (typeof conversations)[number]) => {
     if (!firebaseUser || !c.lastMessageAt) return false;
@@ -128,8 +150,23 @@ export default function ChatPage() {
       </div>
 
       <div className="relative">
-        <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("chat.search")} className="pl-11" />
+        <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("chat.search")} className="!pl-11" />
+      </div>
+
+      {/* Tabs: alle / private / Gruppen */}
+      <div className="flex gap-1.5">
+        {(["all", "direct", "group"] as const).map((key) => (
+          <button
+            key={key}
+            onClick={() => setTab(key)}
+            className={`flex-1 rounded-full px-3 py-1.5 text-xs font-extrabold transition ${
+              tab === key ? "bg-gradient-to-r from-fam-pink to-fam-purple text-white shadow-puffy-sm" : "bg-muted text-muted-foreground"
+            }`}
+          >
+            {{ all: t("chat.tabAll"), direct: t("chat.tabPrivate"), group: t("chat.tabGroups") }[key]}
+          </button>
+        ))}
       </div>
 
       {loading ? (
@@ -176,7 +213,10 @@ export default function ChatPage() {
       )}
 
       <Modal open={newChatOpen} onClose={() => setNewChatOpen(false)} title={t("chat.selectMember")}>
-        <div className="space-y-1">
+        <div className="max-h-[60dvh] space-y-1 overflow-y-auto scrollbar-cute">
+          <p className="px-2 pb-1 text-[10px] font-extrabold uppercase tracking-wide text-muted-foreground">
+            {family?.name ?? "…"}
+          </p>
           {members
             .filter((m) => m.uid !== firebaseUser?.uid)
             .map((m) => (
@@ -189,6 +229,23 @@ export default function ChatPage() {
                 <span className="text-sm font-bold">{m.displayName}</span>
               </button>
             ))}
+          {otherUsers.length > 0 && (
+            <>
+              <p className="px-2 pb-1 pt-3 text-[10px] font-extrabold uppercase tracking-wide text-muted-foreground">
+                {t("chat.otherUsers")}
+              </p>
+              {otherUsers.map((u) => (
+                <button
+                  key={u.uid}
+                  onClick={() => startDm(u.uid)}
+                  className="flex w-full items-center gap-3 rounded-2xl p-2.5 transition hover:bg-muted"
+                >
+                  <Avatar src={u.photoURL} name={u.displayName} size={40} online={presence[u.uid] ?? "offline"} />
+                  <span className="text-sm font-bold">{u.displayName}</span>
+                </button>
+              ))}
+            </>
+          )}
         </div>
       </Modal>
 

@@ -3,13 +3,14 @@
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  addDoc, collection, onSnapshot, orderBy, query, serverTimestamp, where,
+  addDoc, collection, onSnapshot, query, serverTimestamp, where,
 } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase/client";
 import { paths } from "@/lib/services/paths";
 import { useAuth } from "@/features/auth/auth-context";
 import { useFamily } from "@/features/family/family-context";
-import { isLivekitConfigured } from "@/lib/env";
+import { env, isLivekitConfigured } from "@/lib/env";
+import QRCode from "react-qr-code";
 import { voiceRoomSchema, type VoiceRoomInput } from "@/lib/validations";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -21,7 +22,7 @@ import { EmptyState, Skeleton } from "@/components/ui/empty-state";
 import { SetupBanner } from "@/components/ui/setup-banner";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/components/ui/toast";
-import { AudioLines, Plus, Video } from "lucide-react";
+import { AudioLines, Copy, Plus, QrCode, Video } from "lucide-react";
 import type { VoiceRoom } from "@/lib/types";
 
 function VoiceInner() {
@@ -35,6 +36,7 @@ function VoiceInner() {
   const [rooms, setRooms] = useState<VoiceRoom[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
+  const [share, setShare] = useState<VoiceRoom | null>(null);
   const { register, handleSubmit, formState: { errors, isSubmitting } } =
     useForm<VoiceRoomInput>({ resolver: zodResolver(voiceRoomSchema), defaultValues: { participantLimit: 10, video: false } });
 
@@ -42,11 +44,12 @@ function VoiceInner() {
     if (!fb || !family) return;
     const q = query(
       collection(fb.db, paths.voiceRooms),
-      where("familyId", "==", family.id),
-      orderBy("createdAt", "desc")
+      where("familyId", "==", family.id)
     );
     return onSnapshot(q, (s) => {
-      setRooms(s.docs.map((d) => ({ id: d.id, ...d.data() }) as VoiceRoom));
+      const list = s.docs.map((d) => ({ id: d.id, ...d.data() }) as VoiceRoom);
+      list.sort((a, b) => (b.createdAt?.toMillis() ?? 0) - (a.createdAt?.toMillis() ?? 0));
+      setRooms(list);
       setLoading(false);
     });
   }, [fb, family]);
@@ -54,6 +57,12 @@ function VoiceInner() {
   useEffect(() => {
     if (params.get("new") === "1") setOpen(true);
   }, [params]);
+
+  const roomLink = (r: VoiceRoom) => `${env.appUrl}/voice/${r.id}`;
+
+  const copyLink = (r: VoiceRoom) => {
+    navigator.clipboard?.writeText(roomLink(r)).then(() => toast(t("family.copied"), "success"));
+  };
 
   const create = async (d: VoiceRoomInput) => {
     if (!fb || !family || !firebaseUser) return;
@@ -117,14 +126,42 @@ function VoiceInner() {
               </div>
               <div className="mt-4 flex items-center justify-between">
                 <span className="text-xs font-bold text-muted-foreground">≤ {r.participantLimit} {t("voice.participants").toLowerCase()}</span>
-                <Button size="sm" onClick={() => router.push(`/voice/${r.id}`)} disabled={!isLivekitConfigured()}>
-                  {t("voice.join")}
-                </Button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => setShare(r)}
+                    aria-label={t("voice.share")}
+                    title={t("voice.share")}
+                    className="rounded-full p-2 text-muted-foreground transition hover:bg-muted hover:text-fam-purple"
+                  >
+                    <QrCode className="h-4 w-4" />
+                  </button>
+                  <Button size="sm" onClick={() => router.push(`/voice/${r.id}`)} disabled={!isLivekitConfigured()}>
+                    {t("voice.join")}
+                  </Button>
+                </div>
               </div>
             </Card>
           ))}
         </div>
       )}
+
+      {/* Raum teilen: QR + Link für Familienmitglieder */}
+      <Modal open={share !== null} onClose={() => setShare(null)} title={t("voice.share")}>
+        {share && (
+          <div className="flex flex-col items-center gap-3">
+            <div className="rounded-2xl bg-white p-3 shadow-puffy-sm">
+              <QRCode value={roomLink(share)} size={180} />
+            </div>
+            <p className="w-full truncate rounded-xl bg-muted px-3 py-2 text-center text-xs font-bold" title={roomLink(share)}>
+              {roomLink(share)}
+            </p>
+            <Button variant="soft" className="w-full" onClick={() => copyLink(share)}>
+              <Copy className="h-4 w-4" /> {t("chat.copyLink")}
+            </Button>
+            <p className="text-center text-[11px] text-muted-foreground">{t("voice.shareHint")}</p>
+          </div>
+        )}
+      </Modal>
 
       <Modal open={open} onClose={() => setOpen(false)} title={t("voice.new")}>
         <form onSubmit={handleSubmit(create)} className="space-y-4">
