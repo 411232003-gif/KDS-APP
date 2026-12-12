@@ -36,6 +36,7 @@ export default function ChatPage() {
   const [gName, setGName] = useState("");
   const [gDesc, setGDesc] = useState("");
   const [gMembers, setGMembers] = useState<string[]>([]);
+  const [creating, setCreating] = useState(false);
 
   const otherUids = conversations.filter((c) => c.type === "direct").map((c) => c.memberIds.find((u) => u !== firebaseUser?.uid) ?? "");
   const presence = usePresence(otherUids);
@@ -125,13 +126,19 @@ export default function ChatPage() {
   };
 
   const createGroup = async () => {
-    if (!family || !firebaseUser || !gName.trim() || gMembers.length === 0) return;
+    if (!family || !firebaseUser || !gName.trim() || gMembers.length === 0 || creating) return;
+    setCreating(true);
     try {
       const gid = await createGroupConversation(family.id, firebaseUser.uid, gName.trim(), gDesc.trim(), gMembers);
       setGroupOpen(false);
+      setGName("");
+      setGDesc("");
+      setGMembers([]);
+      setCreating(false);
       router.push(`/groups/${gid}`);
     } catch (e) {
       toast((e as Error).message, "error");
+      setCreating(false);
     }
   };
 
@@ -309,7 +316,7 @@ export default function ChatPage() {
               )}
             </div>
           </div>
-          <Button size="lg" className="w-full" disabled={!gName.trim() || gMembers.length === 0} onClick={createGroup}>
+          <Button size="lg" className="w-full" disabled={!gName.trim() || gMembers.length === 0 || creating} loading={creating} onClick={createGroup}>
             {t("common.create")}
           </Button>
         </div>

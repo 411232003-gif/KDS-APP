@@ -14,7 +14,7 @@ import { AssistantChat } from "@/features/assistant/assistant-chat";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
-const FULLSCREEN_PREFIXES = ["/chat/", "/voice/"];
+const FULLSCREEN_PREFIXES = ["/chat/", "/groups/", "/voice/"];
 
 function Splash() {
   return (
