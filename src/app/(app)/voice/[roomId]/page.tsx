@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { LiveKitRoom, RoomAudioRenderer, useParticipants, useLocalParticipant, useTracks, isTrackReference, useConnectionState } from "@livekit/components-react";
 import { Track, ConnectionState } from "livekit-client";
 import { getFirebase } from "@/lib/firebase/client";
-import { doc, updateDoc } from "firebase/firestore";
+import { deleteDoc, doc, getDoc, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
 import { paths } from "@/lib/services/paths";
 import { useAuth } from "@/features/auth/auth-context";
 import { useFamily } from "@/features/family/family-context";
@@ -16,11 +16,12 @@ import { SetupBanner } from "@/components/ui/setup-banner";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils/cn";
 import {
-  ArrowLeft, Copy, Mic, MicOff, MonitorUp, PhoneOff, QrCode, Video, VideoOff, Camera,
+  ArrowLeft, Copy, Mic, MicOff, MonitorUp, PhoneOff, QrCode, Trash2, Video, VideoOff, Camera,
 } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import QRCode from "react-qr-code";
+import { invitationCode } from "@/lib/utils/id";
 import type { VoiceRoom as VRoom } from "@/lib/types";
 import "@livekit/components-styles";
 
@@ -74,11 +75,10 @@ function ParticipantBubble({ identity, name }: { identity: string; name: string 
   );
 }
 
-function RoomControls({ roomId, video }: { roomId: string; video: boolean }) {
+function RoomControls({ video }: { video: boolean }) {
   const { localParticipant } = useLocalParticipant();
   const router = useRouter();
   const { t } = useI18n();
-  const fb = getFirebase();
   const micOn = localParticipant.isMicrophoneEnabled;
   const camOn = localParticipant.isCameraEnabled;
   const screenOn = localParticipant.isScreenShareEnabled;
@@ -115,10 +115,6 @@ function RoomControls({ roomId, video }: { roomId: string; video: boolean }) {
     } catch {}
   };
   const leave = async () => {
-    if (fb) {
-      const fbRoom = doc(fb.db, paths.voiceRoom(roomId));
-      await updateDoc(fbRoom, { active: true }).catch(() => {});
-    }
     router.push("/voice");
   };
 
@@ -167,7 +163,7 @@ function RoomControls({ roomId, video }: { roomId: string; video: boolean }) {
   );
 }
 
-function RoomStage({ roomId, video }: { roomId: string; video: boolean }) {
+function RoomStage({ video }: { video: boolean }) {
   const participants = useParticipants();
   const { t } = useI18n();
   const screenTracks = useTracks([Track.Source.ScreenShare]);
@@ -193,14 +189,73 @@ function RoomStage({ roomId, video }: { roomId: string; video: boolean }) {
           <p className="text-sm font-bold text-white/70">{t("common.loading")}</p>
         )}
       </div>
-      <RoomControls roomId={roomId} video={video} />
+      <RoomControls video={video} />
       <RoomAudioRenderer />
     </div>
   );
 }
 
 export default function VoiceRoomPage() {
+  return (
+    <Suspense fallback={<div className="flex min-h-dvh items-center justify-center font-bold">Memuat ruang…</div>}>
+      <RoomAccessGate />
+    </Suspense>
+  );
+}
+
+function RoomAccessGate() {
   const { roomId } = useParams<{ roomId: string }>();
+  const params = useSearchParams();
+  const { firebaseUser } = useAuth();
+  const { t } = useI18n();
+  const [ready, setReady] = useState(false);
+  const [accessError, setAccessError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!firebaseUser) return;
+    let cancelled = false;
+    (async () => {
+      const inviteCode = params.get("invite");
+      if (inviteCode) {
+        const fb = getFirebase();
+        if (!fb) throw new Error("Firebase tidak tersedia");
+        const memberRef = doc(fb.db, paths.voiceRoom(roomId), "members", firebaseUser.uid);
+        const member = await getDoc(memberRef);
+        if (!member.exists()) {
+          await setDoc(memberRef, { inviteCode, joinedAt: serverTimestamp() });
+        }
+      }
+      if (!cancelled) setReady(true);
+    })().catch(() => {
+      if (!cancelled) {
+        setAccessError("Tautan undangan ruang tidak valid atau sudah tidak berlaku.");
+        setReady(true);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [firebaseUser, params, roomId]);
+
+  if (!ready) {
+    return <div className="flex min-h-dvh items-center justify-center font-bold">{t("common.loading")}</div>;
+  }
+  if (accessError) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center p-6">
+        <div className="card-3d max-w-sm p-6 text-center">
+          <p className="font-extrabold">{accessError}</p>
+          <button onClick={() => window.location.assign("/voice")} className="mt-4 font-bold text-fam-purple">
+            Kembali ke ruang suara
+          </button>
+        </div>
+      </div>
+    );
+  }
+  return <VoiceRoomContent roomId={roomId} />;
+}
+
+function VoiceRoomContent({ roomId }: { roomId: string }) {
   const { firebaseUser } = useAuth();
   const { t } = useI18n();
   const router = useRouter();
@@ -209,7 +264,49 @@ export default function VoiceRoomPage() {
   const { data: room } = useDoc<VRoom>(paths.voiceRoom(roomId));
   const [connState, setConnState] = useState<ConnectionState>(ConnectionState.Disconnected);
   const [shareOpen, setShareOpen] = useState(false);
-  const roomLink = `${env.appUrl}/voice/${roomId}`;
+  const [shareCode, setShareCode] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const roomLink = shareCode
+    ? `${env.appUrl}/voice/${roomId}?invite=${encodeURIComponent(shareCode)}`
+    : "";
+
+  const openShare = async () => {
+    if (!room) return;
+    const code = room.inviteCode ?? invitationCode("ROOM");
+    if (!room.inviteCode) {
+      const fb = getFirebase();
+      if (!fb) return;
+      try {
+        await updateDoc(doc(fb.db, paths.voiceRoom(roomId)), { inviteCode: code });
+      } catch (e) {
+        setError((e as Error).message);
+        return;
+      }
+    }
+    setShareCode(code);
+    setShareOpen(true);
+  };
+
+  const deleteRoom = async () => {
+    if (!firebaseUser || !room || !window.confirm(t("voice.deleteConfirm"))) return;
+    setDeleting(true);
+    try {
+      const idToken = await firebaseUser.getIdToken();
+      const res = await fetch("/api/livekit/delete-room", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
+        body: JSON.stringify({ roomId }),
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error ?? "Could not delete room");
+      const fb = getFirebase();
+      if (fb) await deleteDoc(doc(fb.db, paths.voiceRoom(roomId)));
+      router.replace("/voice");
+    } catch (e) {
+      setError((e as Error).message);
+      setDeleting(false);
+    }
+  };
 
   useEffect(() => {
     if (!firebaseUser || !isLivekitConfigured()) return;
@@ -255,14 +352,27 @@ export default function VoiceRoomPage() {
             {connState === ConnectionState.Connecting ? t("common.loading") : room?.description ?? "…"}
           </p>
         </div>
-        <button
-          onClick={() => setShareOpen(true)}
-          aria-label={t("voice.share")}
-          title={t("voice.share")}
-          className="rounded-full bg-white/15 p-2"
-        >
-          <QrCode className="h-5 w-5" />
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            onClick={openShare}
+            aria-label={t("voice.share")}
+            title={t("voice.share")}
+            className="rounded-full bg-white/15 p-2"
+          >
+            <QrCode className="h-5 w-5" />
+          </button>
+          {room?.hostId === firebaseUser?.uid && (
+            <button
+              onClick={deleteRoom}
+              disabled={deleting}
+              aria-label={t("voice.delete")}
+              title={t("voice.delete")}
+              className="rounded-full bg-white/15 p-2 text-rose-100 disabled:opacity-50"
+            >
+              <Trash2 className="h-5 w-5" />
+            </button>
+          )}
+        </div>
       </header>
 
       <Modal open={shareOpen} onClose={() => setShareOpen(false)} title={t("voice.share")}>
@@ -300,7 +410,7 @@ export default function VoiceRoomPage() {
           options={{ adaptiveStream: true, dynacast: true }}
         >
           <ConnStateWatcher onState={setConnState} />
-          <RoomStage roomId={roomId} video={room?.video ?? false} />
+          <RoomStage video={room?.video ?? false} />
         </LiveKitRoom>
       ) : (
         <div className="flex min-h-dvh items-center justify-center">

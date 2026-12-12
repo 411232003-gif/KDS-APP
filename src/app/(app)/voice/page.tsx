@@ -3,14 +3,13 @@
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  addDoc, collection, onSnapshot, query, serverTimestamp, where,
+  addDoc, collection, deleteDoc, doc, onSnapshot, query, serverTimestamp, where,
 } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase/client";
 import { paths } from "@/lib/services/paths";
 import { useAuth } from "@/features/auth/auth-context";
 import { useFamily } from "@/features/family/family-context";
-import { env, isLivekitConfigured } from "@/lib/env";
-import QRCode from "react-qr-code";
+import { isLivekitConfigured } from "@/lib/env";
 import { voiceRoomSchema, type VoiceRoomInput } from "@/lib/validations";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -22,7 +21,8 @@ import { EmptyState, Skeleton } from "@/components/ui/empty-state";
 import { SetupBanner } from "@/components/ui/setup-banner";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/components/ui/toast";
-import { AudioLines, Copy, Plus, QrCode, Video } from "lucide-react";
+import { invitationCode } from "@/lib/utils/id";
+import { AudioLines, Plus, Trash2, Video } from "lucide-react";
 import type { VoiceRoom } from "@/lib/types";
 
 function VoiceInner() {
@@ -36,7 +36,6 @@ function VoiceInner() {
   const [rooms, setRooms] = useState<VoiceRoom[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
-  const [share, setShare] = useState<VoiceRoom | null>(null);
   const { register, handleSubmit, formState: { errors, isSubmitting } } =
     useForm<VoiceRoomInput>({ resolver: zodResolver(voiceRoomSchema), defaultValues: { participantLimit: 10, video: false } });
 
@@ -58,10 +57,23 @@ function VoiceInner() {
     if (params.get("new") === "1") setOpen(true);
   }, [params]);
 
-  const roomLink = (r: VoiceRoom) => `${env.appUrl}/voice/${r.id}`;
-
-  const copyLink = (r: VoiceRoom) => {
-    navigator.clipboard?.writeText(roomLink(r)).then(() => toast(t("family.copied"), "success"));
+  const deleteRoom = async (room: VoiceRoom) => {
+    if (!fb || !firebaseUser) return;
+    if (!window.confirm(t("voice.deleteConfirm"))) return;
+    try {
+      const idToken = await firebaseUser.getIdToken();
+      const res = await fetch("/api/livekit/delete-room", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
+        body: JSON.stringify({ roomId: room.id }),
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error ?? "Could not delete room");
+      await deleteDoc(doc(fb.db, paths.voiceRoom(room.id)));
+      toast(t("voice.deleted"), "success");
+    } catch (e) {
+      toast((e as Error).message, "error");
+    }
   };
 
   const create = async (d: VoiceRoomInput) => {
@@ -74,6 +86,7 @@ function VoiceInner() {
         hostId: firebaseUser.uid,
         video: d.video,
         participantLimit: d.participantLimit,
+        inviteCode: invitationCode("ROOM"),
         active: true,
         createdAt: serverTimestamp(),
       });
@@ -127,14 +140,16 @@ function VoiceInner() {
               <div className="mt-4 flex items-center justify-between">
                 <span className="text-xs font-bold text-muted-foreground">≤ {r.participantLimit} {t("voice.participants").toLowerCase()}</span>
                 <div className="flex items-center gap-1.5">
-                  <button
-                    onClick={() => setShare(r)}
-                    aria-label={t("voice.share")}
-                    title={t("voice.share")}
-                    className="rounded-full p-2 text-muted-foreground transition hover:bg-muted hover:text-fam-purple"
-                  >
-                    <QrCode className="h-4 w-4" />
-                  </button>
+                  {r.hostId === firebaseUser?.uid && (
+                    <button
+                      onClick={() => deleteRoom(r)}
+                      aria-label={t("voice.delete")}
+                      title={t("voice.delete")}
+                      className="rounded-full p-2 text-red-400 transition hover:bg-red-50 dark:hover:bg-red-950/30"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
                   <Button size="sm" onClick={() => router.push(`/voice/${r.id}`)} disabled={!isLivekitConfigured()}>
                     {t("voice.join")}
                   </Button>
@@ -144,24 +159,6 @@ function VoiceInner() {
           ))}
         </div>
       )}
-
-      {/* Raum teilen: QR + Link für Familienmitglieder */}
-      <Modal open={share !== null} onClose={() => setShare(null)} title={t("voice.share")}>
-        {share && (
-          <div className="flex flex-col items-center gap-3">
-            <div className="rounded-2xl bg-white p-3 shadow-puffy-sm">
-              <QRCode value={roomLink(share)} size={180} />
-            </div>
-            <p className="w-full truncate rounded-xl bg-muted px-3 py-2 text-center text-xs font-bold" title={roomLink(share)}>
-              {roomLink(share)}
-            </p>
-            <Button variant="soft" className="w-full" onClick={() => copyLink(share)}>
-              <Copy className="h-4 w-4" /> {t("chat.copyLink")}
-            </Button>
-            <p className="text-center text-[11px] text-muted-foreground">{t("voice.shareHint")}</p>
-          </div>
-        )}
-      </Modal>
 
       <Modal open={open} onClose={() => setOpen(false)} title={t("voice.new")}>
         <form onSubmit={handleSubmit(create)} className="space-y-4">

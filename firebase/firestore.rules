@@ -111,10 +111,29 @@ service cloud.firestore {
 
     // ── voice rooms ──
     match /voiceRooms/{roomId} {
-      allow read: if isMember(resource.data.familyId);
+      allow read: if isMember(resource.data.familyId)
+        || (signedIn()
+          && exists(/databases/$(database)/documents/voiceRooms/$(roomId)/members/$(uid())));
       allow create: if signedIn()
+        && request.resource.data.hostId == uid()
         && exists(/databases/$(database)/documents/families/$(request.resource.data.familyId)/members/$(uid()));
-      allow update, delete: if isMember(resource.data.familyId);
+      allow update: if isMember(resource.data.familyId)
+        && (resource.data.hostId == uid() || isFamilyAdmin(resource.data.familyId));
+      allow delete: if isMember(resource.data.familyId)
+        && (resource.data.hostId == uid() || isFamilyAdmin(resource.data.familyId));
+
+      // A signed-in user can join only with the exact invite code on this room.
+      // This gives the invited user room read access without making rooms public.
+      match /members/{memberId} {
+        allow read: if signedIn() && uid() == memberId;
+        allow create: if signedIn()
+          && uid() == memberId
+          && request.resource.data.keys().hasOnly(["inviteCode", "joinedAt"])
+          && request.resource.data.inviteCode is string
+          && request.resource.data.inviteCode
+            == get(/databases/$(database)/documents/voiceRooms/$(roomId)).data.inviteCode;
+        allow update, delete: if false;
+      }
     }
 
     // ── events ──

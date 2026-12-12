@@ -153,6 +153,7 @@ export interface VoiceRoom {
   name: string;
   description: string;
   hostId: string;
+  inviteCode?: string;
   video: boolean;
   participantLimit: number;
   active: boolean;

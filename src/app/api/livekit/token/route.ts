@@ -9,8 +9,8 @@ export const dynamic = "force-dynamic";
  * POST /api/livekit/token
  * Body: { roomId: string }
  * Verifies the Firebase ID token, checks the caller is a member of the
- * room's family space (via Firestore REST under the user's own token so
- * deployed security rules apply), then mints a LiveKit access token.
+ * room (via Firestore REST under the user's own token so deployed security
+ * rules enforce family membership or a valid room invitation), then mints a token.
  * LIVEKIT_API_KEY / LIVEKIT_API_SECRET never leave the server.
  */
 export async function POST(req: Request) {
@@ -39,7 +39,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Bad roomId" }, { status: 400 });
   }
 
-  // Fetch the room under the user's token — rules allow family members only.
+  // This read succeeds for family members and users who redeemed a room invite.
   let room;
   try {
     room = await firestoreGet(projectId, `voiceRooms/${roomId}`, idToken);
@@ -49,17 +49,7 @@ export async function POST(req: Request) {
   if (!room) return NextResponse.json({ error: "Room not found" }, { status: 404 });
 
   const fields = room.fields as Record<string, unknown>;
-  const familyId = fsString(fields, "familyId");
   const roomName = fsString(fields, "name") ?? roomId;
-  if (!familyId) return NextResponse.json({ error: "Bad room" }, { status: 400 });
-
-  // Membership check — member doc readable only by family members per rules.
-  try {
-    const member = await firestoreGet(projectId, `families/${familyId}/members/${user.uid}`, idToken);
-    if (!member) return NextResponse.json({ error: "Not a family member" }, { status: 403 });
-  } catch {
-    return NextResponse.json({ error: "Not a family member" }, { status: 403 });
-  }
 
   const at = new AccessToken(apiKey, apiSecret, {
     identity: user.uid,

@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  addDoc, arrayUnion, collection, deleteDoc, doc, documentId, getDoc, getDocs,
+  addDoc, arrayUnion, collection, deleteDoc, doc, getDoc, getDocs,
   query, serverTimestamp, setDoc, updateDoc, arrayRemove, where,
 } from "firebase/firestore";
 import { ref as rtdbRef, remove as rtdbRemove, set as rtdbSet, serverTimestamp as rtdbTs } from "firebase/database";
@@ -50,7 +50,7 @@ async function notifyMembers(cid: string, sender: { uid: string; name: string },
   );
 }
 
-/** Create (or return existing) direct conversation between two family members. */
+/** Create (or return existing) direct conversation between two users. */
 export async function startDirectConversation(
   familyId: string,
   me: { uid: string; name: string },
@@ -65,12 +65,16 @@ export async function startDirectConversation(
   if (otherDoc?.blockedUsers?.includes(me.uid)) throw new ChatBlockedError("blockedYou");
 
   const cid = directConversationId(me.uid, otherUid);
-  // Query instead of getDoc: rules deny `get` on a doc that doesn't exist yet,
-  // which used to make the very first DM between two people fail silently.
+  // Query by memberIds so Firestore rules can prove the caller is a member.
+  // A documentId-only query cannot satisfy the conversation read rule.
   const existing = await getDocs(
-    query(collection(fb.db, paths.conversations), where(documentId(), "==", cid))
+    query(collection(fb.db, paths.conversations), where("memberIds", "array-contains", me.uid))
   );
-  if (existing.empty) {
+  const alreadyExists = existing.docs.some((d) => {
+    const data = d.data();
+    return data.type === "direct" && d.id === cid && data.memberIds?.includes(otherUid);
+  });
+  if (!alreadyExists) {
     await setDoc(doc(fb.db, paths.conversation(cid)), {
       type: "direct",
       familyId,
