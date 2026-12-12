@@ -12,6 +12,7 @@ import { paths } from "@/lib/services/paths";
 import { useAuth } from "@/features/auth/auth-context";
 import { useFamily } from "@/features/family/family-context";
 import { createAlbum } from "@/features/albums/album-service";
+import { FamilyVideo } from "@/features/albums/family-video";
 import { albumSchema, type AlbumInput } from "@/lib/validations";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -77,6 +78,8 @@ function AlbumsInner() {
           <Plus className="h-4 w-4" /> {t("albums.new")}
         </Button>
       </div>
+
+      <FamilyVideo />
 
       {!getSupabase() && (
         <SetupBanner missing={["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY"]} />

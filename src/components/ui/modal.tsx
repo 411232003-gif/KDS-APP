@@ -34,7 +34,7 @@ export function Modal({
           onClick={onClose}
         >
           <motion.div
-            className="card-3d w-full max-w-md p-5"
+            className="card-3d scrollbar-cute max-h-[85dvh] w-full max-w-md overflow-y-auto p-5"
             initial={{ y: 60, opacity: 0, scale: 0.96 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 40, opacity: 0, scale: 0.96 }}

@@ -33,6 +33,13 @@ export default function NotificationsPage() {
       list.sort((a, b) => (b.createdAt?.toMillis() ?? 0) - (a.createdAt?.toMillis() ?? 0));
       setItems(list.slice(0, 50));
       setLoading(false);
+      // Membuka halaman notifikasi = membaca semuanya → badge lonceng hilang.
+      const unread = s.docs.filter((d) => !d.data().read);
+      if (unread.length) {
+        const batch = writeBatch(fb.db);
+        unread.forEach((d) => batch.update(d.ref, { read: true }));
+        batch.commit().catch(() => {});
+      }
     });
   }, [fb, firebaseUser]);
 
