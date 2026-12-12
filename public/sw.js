@@ -15,6 +15,24 @@ self.addEventListener("activate", (e) => {
   );
 });
 
+// Push FCM masuk walau aplikasi tertutup → tampilkan bubble.
+self.addEventListener("push", (e) => {
+  if (!e.data) return;
+  let d = {};
+  try { d = e.data.json(); } catch { try { d = { title: e.data.text() }; } catch {} }
+  const n = (d.notification ?? {});
+  const data = (d.data ?? {});
+  e.waitUntil(
+    self.registration.showNotification(n.title ?? data.title ?? "Dursel", {
+      body: n.body ?? data.body ?? "",
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-badge.png",
+      tag: data.tag ?? "dursel-fcm",
+      data: { link: data.link ?? "/notifications" },
+    })
+  );
+});
+
 // Klik notifikasi bubble → fokuskan aplikasi yang sudah terbuka, atau buka tautannya.
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();

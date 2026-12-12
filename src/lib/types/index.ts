@@ -19,6 +19,8 @@ export interface UserProfile {
   onboardingComplete: boolean;
   /** Uids yang diblokir agar tidak bisa mengirim chat pribadi ke user ini. */
   blockedUsers?: string[];
+  /** Token device FCM untuk push notification latar belakang. */
+  fcmTokens?: string[];
   createdAt: Timestamp | null;
 }
 

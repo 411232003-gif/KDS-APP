@@ -89,7 +89,7 @@ export default function ChatPage() {
   // (private Chats sind auch ausserhalb der Familie moeglich).
   useEffect(() => {
     const fb = getFirebase();
-    if (!fb || !newChatOpen) return;
+    if (!fb || (!newChatOpen && !groupOpen)) return;
     getDocs(query(collection(fb.db, "users"), limit(80))).then((s) =>
       setOtherUsers(
         s.docs
@@ -101,7 +101,7 @@ export default function ChatPage() {
       )
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [newChatOpen]);
+  }, [newChatOpen, groupOpen]);
 
   const unread = (c: (typeof conversations)[number]) => {
     if (!firebaseUser || !c.lastMessageAt) return false;
@@ -175,7 +175,17 @@ export default function ChatPage() {
         <div className="space-y-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-16" />)}</div>
       ) : filtered.length === 0 ? (
         <Card>
-          <EmptyState emoji={<img src="/cats/cat-heart.png" alt="" className="h-12 w-12 object-contain" />} title={t("chat.empty")} action={<Button onClick={() => setNewChatOpen(true)}>{t("chat.newChat")}</Button>} />
+          <EmptyState
+            emoji={<img src="/cats/cat-heart.png" alt="" className="h-12 w-12 object-contain" />}
+            title={t("chat.empty")}
+            action={
+              tab === "group" ? (
+                <Button onClick={() => setGroupOpen(true)}>{t("chat.newGroup")}</Button>
+              ) : (
+                <Button onClick={() => setNewChatOpen(true)}>{t("chat.newChat")}</Button>
+              )
+            }
+          />
         </Card>
       ) : (
         <div className="space-y-1.5">
@@ -261,20 +271,42 @@ export default function ChatPage() {
           </Field>
           <div>
             <p className="mb-2 text-xs font-extrabold uppercase text-muted-foreground">{t("chat.members")}</p>
-            <div className="scrollbar-cute flex max-h-44 flex-wrap content-start gap-1.5 overflow-y-auto">
-              {members
-                .filter((m) => m.uid !== firebaseUser?.uid)
-                .map((m) => (
-                  <button
-                    key={m.uid}
-                    onClick={() => setGMembers((g) => (g.includes(m.uid) ? g.filter((x) => x !== m.uid) : [...g, m.uid]))}
-                    className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
-                      gMembers.includes(m.uid) ? "bg-fam-pink text-white shadow-puffy-sm" : "bg-muted"
-                    }`}
-                  >
-                    {m.displayName}
-                  </button>
-                ))}
+            <div className="scrollbar-cute max-h-44 space-y-2 overflow-y-auto">
+              <div className="flex flex-wrap gap-1.5">
+                {members
+                  .filter((m) => m.uid !== firebaseUser?.uid)
+                  .map((m) => (
+                    <button
+                      key={m.uid}
+                      onClick={() => setGMembers((g) => (g.includes(m.uid) ? g.filter((x) => x !== m.uid) : [...g, m.uid]))}
+                      className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                        gMembers.includes(m.uid) ? "bg-fam-pink text-white shadow-puffy-sm" : "bg-muted"
+                      }`}
+                    >
+                      {m.displayName}
+                    </button>
+                  ))}
+              </div>
+              {otherUsers.length > 0 && (
+                <>
+                  <p className="text-[10px] font-extrabold uppercase tracking-wide text-muted-foreground">
+                    {t("chat.otherUsers")}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {otherUsers.map((u) => (
+                      <button
+                        key={u.uid}
+                        onClick={() => setGMembers((g) => (g.includes(u.uid) ? g.filter((x) => x !== u.uid) : [...g, u.uid]))}
+                        className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                          gMembers.includes(u.uid) ? "bg-fam-pink text-white shadow-puffy-sm" : "bg-muted"
+                        }`}
+                      >
+                        {u.displayName}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
           </div>
           <Button size="lg" className="w-full" disabled={!gName.trim() || gMembers.length === 0} onClick={createGroup}>

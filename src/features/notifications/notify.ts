@@ -19,6 +19,14 @@ export async function notify(
     read: false,
     createdAt: serverTimestamp(),
   }).catch(() => {});
+  // Push ke device penerima lewat FCM (bubble muncul walau app tertutup).
+  fb.auth.currentUser?.getIdToken().then((idToken) =>
+    fetch("/api/push", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
+      body: JSON.stringify({ userId, title: n.title, body: n.body, link: n.link }),
+    }).catch(() => {})
+  ).catch(() => {});
 }
 
 /** Notify every family member except the actor. */
