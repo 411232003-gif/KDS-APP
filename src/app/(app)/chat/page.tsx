@@ -29,7 +29,7 @@ export default function ChatPage() {
   const router = useRouter();
   const { conversations, loading } = useConversations(firebaseUser?.uid ?? null);
   const [search, setSearch] = useState("");
-  const [tab, setTab] = useState<"all" | "direct" | "group">("all");
+  const [tab, setTab] = useState<"direct" | "group">("direct");
   const [newChatOpen, setNewChatOpen] = useState(false);
   const [otherUsers, setOtherUsers] = useState<{ uid: string; displayName: string; photoURL: string | null }[]>([]);
   const [groupOpen, setGroupOpen] = useState(false);
@@ -79,7 +79,7 @@ export default function ChatPage() {
 
   const filtered = useMemo(
     () => conversations
-      .filter((c) => tab === "all" || c.type === tab)
+      .filter((c) => c.type === tab)
       .filter((c) => convTitle(c).toLowerCase().includes(search.toLowerCase())),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [conversations, search, members, tab]
@@ -154,9 +154,9 @@ export default function ChatPage() {
         <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("chat.search")} className="!pl-11" />
       </div>
 
-      {/* Tabs: alle / private / Gruppen */}
+      {/* Tabs: pribadi / grup */}
       <div className="flex gap-1.5">
-        {(["all", "direct", "group"] as const).map((key) => (
+        {(["direct", "group"] as const).map((key) => (
           <button
             key={key}
             onClick={() => setTab(key)}
@@ -164,7 +164,7 @@ export default function ChatPage() {
               tab === key ? "bg-gradient-to-r from-fam-pink to-fam-purple text-white shadow-puffy-sm" : "bg-muted text-muted-foreground"
             }`}
           >
-            {{ all: t("chat.tabAll"), direct: t("chat.tabPrivate"), group: t("chat.tabGroups") }[key]}
+            {{ direct: t("chat.tabPrivate"), group: t("chat.tabGroups") }[key]}
           </button>
         ))}
       </div>

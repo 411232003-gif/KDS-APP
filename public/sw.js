@@ -15,6 +15,25 @@ self.addEventListener("activate", (e) => {
   );
 });
 
+// Klik notifikasi bubble → fokuskan aplikasi yang sudah terbuka, atau buka tautannya.
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const link = (e.notification.data && e.notification.data.link) || "/notifications";
+  e.waitUntil(
+    clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then((list) => {
+        for (const c of list) {
+          if ("focus" in c) {
+            c.navigate(link).catch(() => {});
+            return c.focus();
+          }
+        }
+        return clients.openWindow(link);
+      })
+  );
+});
+
 const PRIVATE = /firestore|firebase|googleapis|supabase|livekit|socket|\/api\//i;
 
 self.addEventListener("fetch", (e) => {

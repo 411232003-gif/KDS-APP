@@ -22,6 +22,7 @@ import { Modal } from "@/components/ui/modal";
 import { EmptyState, Skeleton } from "@/components/ui/empty-state";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/components/ui/toast";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { validateImageFile } from "@/lib/utils/image";
 import { ArrowLeft, EyeOff, Heart, ImagePlus, Layers, LayoutGrid, MoreVertical, Pencil, Trash2, Wand2 } from "lucide-react";
 import Link from "next/link";
@@ -35,6 +36,7 @@ export default function AlbumDetailPage() {
   const { family, myRole } = useFamily();
   const { t } = useI18n();
   const { toast } = useToast();
+  const { confirm, dialog: confirmDialog } = useConfirm();
   const fb = getFirebase();
   const [album, setAlbum] = useState<Album | null>(null);
   const { photos, loading } = useAlbumPhotos(family?.id ?? null, albumId);
@@ -98,7 +100,7 @@ export default function AlbumDetailPage() {
 
   const doDelete = async () => {
     if (!family || !album) return;
-    if (!confirm(t("albums.confirmDelete"))) return;
+    if (!(await confirm({ title: t("common.delete"), message: t("albums.confirmDelete"), danger: true }))) return;
     await deleteAlbum(family.id, album.id, photos);
     toast("🗑️", "info");
     router.replace("/albums");
@@ -261,6 +263,8 @@ export default function AlbumDetailPage() {
           </Button>
         </div>
       </Modal>
+
+      {confirmDialog}
     </div>
   );
 }

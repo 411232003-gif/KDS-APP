@@ -204,7 +204,24 @@ export default function SettingsPage() {
             variant="soft"
             size="sm"
             className="mt-2"
-            onClick={() => Notification.requestPermission().then((p) => toast(p === "granted" ? "on" : "off", "info"))}
+            onClick={() =>
+              Notification.requestPermission().then(async (p) => {
+                toast(p === "granted" ? "on" : "off", "info");
+                if (p === "granted") {
+                  try {
+                    const reg = await navigator.serviceWorker?.ready;
+                    const opts: NotificationOptions = {
+                      body: "Notifikasi aktif — kamu akan menerima bubble saat ada pesan baru.",
+                      icon: "/icons/icon-192.png",
+                      badge: "/icons/icon-192.png",
+                      data: { link: "/notifications" },
+                    };
+                    if (reg?.showNotification) await reg.showNotification("Dursel", opts);
+                    else new Notification("Dursel", opts);
+                  } catch {}
+                }
+              })
+            }
           >
             <Bell className="h-4 w-4" /> {typeof Notification !== "undefined" && Notification.permission === "granted" ? t("settings.notifOn") : t("settings.notifEnable")}
           </Button>

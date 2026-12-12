@@ -21,6 +21,7 @@ import { EmptyState, Skeleton } from "@/components/ui/empty-state";
 import { SetupBanner } from "@/components/ui/setup-banner";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/components/ui/toast";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { invitationCode } from "@/lib/utils/id";
 import { AudioLines, Plus, Trash2, Video } from "lucide-react";
 import type { VoiceRoom } from "@/lib/types";
@@ -31,6 +32,7 @@ function VoiceInner() {
   const { family } = useFamily();
   const { t } = useI18n();
   const { toast } = useToast();
+  const { confirm, dialog: confirmDialog } = useConfirm();
   const router = useRouter();
   const params = useSearchParams();
   const [rooms, setRooms] = useState<VoiceRoom[]>([]);
@@ -59,7 +61,7 @@ function VoiceInner() {
 
   const deleteRoom = async (room: VoiceRoom) => {
     if (!fb || !firebaseUser) return;
-    if (!window.confirm(t("voice.deleteConfirm"))) return;
+    if (!(await confirm({ title: t("voice.delete"), message: t("voice.deleteConfirm"), danger: true }))) return;
     try {
       const idToken = await firebaseUser.getIdToken();
       const res = await fetch("/api/livekit/delete-room", {
@@ -159,6 +161,8 @@ function VoiceInner() {
           ))}
         </div>
       )}
+
+      {confirmDialog}
 
       <Modal open={open} onClose={() => setOpen(false)} title={t("voice.new")}>
         <form onSubmit={handleSubmit(create)} className="space-y-4">

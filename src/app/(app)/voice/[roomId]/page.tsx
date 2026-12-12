@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import QRCode from "react-qr-code";
 import { invitationCode } from "@/lib/utils/id";
 import type { VoiceRoom as VRoom } from "@/lib/types";
@@ -264,6 +265,7 @@ function VoiceRoomContent({ roomId }: { roomId: string }) {
   const { data: room } = useDoc<VRoom>(paths.voiceRoom(roomId));
   const [connState, setConnState] = useState<ConnectionState>(ConnectionState.Disconnected);
   const [shareOpen, setShareOpen] = useState(false);
+  const { confirm, dialog: confirmDialog } = useConfirm();
   const [shareCode, setShareCode] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const roomLink = shareCode
@@ -288,7 +290,8 @@ function VoiceRoomContent({ roomId }: { roomId: string }) {
   };
 
   const deleteRoom = async () => {
-    if (!firebaseUser || !room || !window.confirm(t("voice.deleteConfirm"))) return;
+    if (!firebaseUser || !room) return;
+    if (!(await confirm({ title: t("voice.delete"), message: t("voice.deleteConfirm"), danger: true }))) return;
     setDeleting(true);
     try {
       const idToken = await firebaseUser.getIdToken();
@@ -389,6 +392,8 @@ function VoiceRoomContent({ roomId }: { roomId: string }) {
           <p className="text-center text-[11px] text-muted-foreground">{t("voice.shareHint")}</p>
         </div>
       </Modal>
+
+      {confirmDialog}
 
       {error ? (
         <div className="flex min-h-dvh items-center justify-center p-6">

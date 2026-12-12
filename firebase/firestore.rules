@@ -36,6 +36,12 @@ service cloud.firestore {
         && d.text is string
         && d.text.size() <= 4000;
     }
+    // Dipakai di dalam subkoleksi messages: di situ `resource` adalah dokumen
+    // pesan (bukan percakapan), jadi keanggotaan dicek lewat get() ke induknya.
+    function inConv(conversationId) {
+      return signedIn()
+        && uid() in get(/databases/$(database)/documents/conversations/$(conversationId)).data.memberIds;
+    }
 
     // ── users: anyone signed-in may read (needed for member lists), self-write ──
     match /users/{userId} {
@@ -102,10 +108,10 @@ service cloud.firestore {
         && resource.data.createdBy == uid();
 
       match /messages/{messageId} {
-        allow read: if inConversation();
-        allow create: if inConversation() && validMessage();
-        allow update: if inConversation();
-        allow delete: if inConversation() && resource.data.senderId == uid();
+        allow read: if inConv(conversationId);
+        allow create: if inConv(conversationId) && validMessage();
+        allow update: if inConv(conversationId);
+        allow delete: if inConv(conversationId) && resource.data.senderId == uid();
       }
     }
 

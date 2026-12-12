@@ -7,6 +7,7 @@ import { useEffect } from "react";
 import { Sidebar } from "./sidebar";
 import { BottomNav } from "./bottom-nav";
 import { TopBar } from "./top-bar";
+import { NotificationPopups } from "./notification-popups";
 import { SetupBanner } from "@/components/ui/setup-banner";
 import { AssistantChat } from "@/features/assistant/assistant-chat";
 import { ArrowLeft } from "lucide-react";
@@ -70,6 +71,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar />
+        <NotificationPopups />
         <main className="mx-auto w-full min-w-0 max-w-5xl flex-1 px-3 pb-36 pt-4 sm:px-5 md:px-6 md:pb-10 xl:px-8">
           {pathname !== "/home" && !pathname.startsWith("/albums/") && (
             <Link href={parent} className="btn-soft mb-4 max-w-full px-4 py-2 text-xs shadow-puffy-sm" aria-label="Kembali">

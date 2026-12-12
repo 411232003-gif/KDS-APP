@@ -8,6 +8,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Card, CardTitle } from "@/components/ui/card";
 import { useI18n } from "@/lib/i18n";
 import { usePresence } from "@/lib/hooks/use-presence";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import Link from "next/link";
 import type { Role } from "@/lib/types";
 
@@ -19,12 +20,14 @@ export function MembersCard() {
   const { t } = useI18n();
   const presence = usePresence(members.map((m) => m.uid));
   const [busy, setBusy] = useState(false);
+  const { confirm, dialog: confirmDialog } = useConfirm();
 
   if (!family) return null;
   const isAdmin = myRole === "owner" || myRole === "admin";
 
   const leave = async () => {
-    if (!firebaseUser || !confirm("Keluar dari keluarga ini?")) return;
+    if (!firebaseUser) return;
+    if (!(await confirm({ message: "Keluar dari keluarga ini?", danger: true }))) return;
     setBusy(true);
     await removeMember(family.id, firebaseUser.uid);
     setBusy(false);
@@ -75,6 +78,7 @@ export function MembersCard() {
           {t("chat.leave")} {family.name}
         </button>
       )}
+      {confirmDialog}
     </Card>
   );
 }
